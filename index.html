@@ -1,707 +1,948 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KVKK Fotoğraf İzni Takip Sistemi - Merkez Cumhuriyet İlkokulu</title>
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --success: #16a34a;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 48px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    header .wrap {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    header h1 { font-size: 1.15rem; font-weight: 700; }
-    header p { font-size: 0.85rem; opacity: 0.9; }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255,255,255,0.18);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #facc15;
-    }
-    .sync-dot.online { background: #4ade80; }
-    .sync-dot.error { background: #f87171; }
-    .container {
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      padding: 10px 18px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      margin-bottom: 16px;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      align-items: end;
-      margin-bottom: 14px;
-    }
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    select, input[type="text"] {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-      width: 100%;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn {
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .btn:hover { background: #f1f5f9; }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-    .class-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-    }
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th {
-      background: #f8fafc;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-    }
-    tr.kvkk-yes {
-      background: var(--danger-bg);
-    }
-    tr.kvkk-yes td {
-      border-bottom-color: #fecaca;
-    }
-    .check-cell {
-      text-align: center;
-      width: 150px;
-    }
-    .kvkk-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.82rem;
-      font-weight: 600;
-      user-select: none;
-    }
-    tr.kvkk-yes .kvkk-toggle {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-    .kvkk-toggle input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--danger);
-      cursor: pointer;
-    }
-    .print-classes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-    .cls-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      background: #fff;
-    }
-    .cls-chip.has-data {
-      border-color: #fca5a5;
-      background: #fff5f5;
-    }
-    .badge {
-      margin-left: auto;
-      background: var(--danger);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s;
-      pointer-events: none;
-      z-index: 9999;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .hidden { display: none !important; }
-    .print-sheet {
-      background: #fff;
-      padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .print-header {
-      text-align: center;
-      margin-bottom: 16px;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 10px;
-    }
-    .print-header h2 { font-size: 1.05rem; margin-bottom: 2px; }
-    .print-header p { font-size: 0.88rem; color: #334155; }
-    .print-class-block { margin-bottom: 22px; page-break-inside: avoid; }
-    .print-class-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      padding: 6px 10px;
-      border-left: 4px solid #0f172a;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    @media print {
-      body { background: #fff; padding: 0; }
-      header, .tabs, .no-print, .toast { display: none !important; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .print-sheet { border: none; padding: 0; }
-      th, td { padding: 6px 8px; border: 1px solid #94a3b8; font-size: 0.82rem; }
-      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merkez Cumhuriyet İlkokulu - KVKK Fotoğraf İzni Takip Sistemi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Toast Bildirim Animasyonu */
+        #toast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* A4 Yazdırma Şablonu Önizleme */
+        .print-page {
+            background: #ffffff;
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 15mm;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        /* Yazdırma Kuralları (@media print) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-page {
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #1e293b !important;
+                padding: 5px 8px !important;
+                font-size: 11pt !important;
+                color: #000000 !important;
+            }
+            th {
+                background-color: #e2e8f0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .class-print-block {
+                page-break-inside: avoid;
+                margin-bottom: 18px;
+            }
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <div>
-        <h1>Kemalpaşa / Merkez Cumhuriyet İlkokulu Müdürlüğü</h1>
-        <p>KVKK Fotoğraf Kullanım İzni Olmayan Öğrenci Takip Sistemi</p>
-      </div>
-      <div class="sync-badge" id="syncBadge">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">Firebase bağlanıyor...</span>
-      </div>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Üst Başlık ve Navigasyon (Yazdırmada Gizlenir) -->
+    <header class="no-print bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo ve Okul Adı -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2.5 rounded-xl shadow-inner shrink-0">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-blue-300 tracking-wide uppercase">T.C. İzmir Valiliği • Kemalpaşa</p>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight">Merkez Cumhuriyet İlkokulu</h1>
+                        <p class="text-xs text-slate-300">KVKK Fotoğraf İzni Olmayan Öğrenci Takip Sistemi</p>
+                    </div>
+                </div>
+
+                <!-- Sekme Butonları ve Yedekleme -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="tab-list-btn" onclick="switchTab('list')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+                        📋 Sınıf Listeleri
+                    </button>
+                    <button id="tab-print-btn" onclick="switchTab('print')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700">
+                        🖨️ Yazdırma / PDF Şablonu
+                    </button>
+                    <div class="h-6 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+                    <button onclick="exportJSON()" title="Seçimleri JSON olarak yedekle" class="px-3 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Yedekle (JSON)
+                    </button>
+                    <label title="Önceki JSON yedeğini yükle" class="cursor-pointer px-3 py-2 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Yükle (JSON)
+                        <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                    <span id="fb-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300">
+                        <span id="fb-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="fb-status-text">Bağlanıyor...</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- SEKME 1: SINIF LİSTELERİ VE KVKK SEÇİMİ -->
+        <section id="view-list" class="no-print space-y-6">
+            <!-- Genel Okul İstatistik Çubuğu -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase">Toplam Sınıf</p>
+                        <p id="stat-total-classes" class="text-2xl font-bold text-slate-800">35</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 font-bold">🏫</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase">Toplam Öğrenci</p>
+                        <p id="stat-total-students" class="text-2xl font-bold text-slate-800">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">👥</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-rose-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-rose-600 uppercase">Okul Geneli İzni Yok</p>
+                        <p id="stat-total-kvkk" class="text-2xl font-bold text-rose-700">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600 font-bold">🚫</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase">Seçili Sınıfta İzni Yok</p>
+                        <p id="stat-class-kvkk" class="text-2xl font-bold text-amber-600">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 font-bold">📌</div>
+                </div>
+            </div>
+
+            <!-- Filtreleme ve Kontrol Paneli -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <!-- Sınıf Seçimi -->
+                    <div class="md:col-span-5">
+                        <label for="class-select" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Sınıf / Şube Seçin</label>
+                        <select id="class-select" onchange="onClassChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200 outline-none transition">
+                        </select>
+                    </div>
+                    <!-- Arama Kutusu -->
+                    <div class="md:col-span-5">
+                        <label for="search-input" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Öğrenci Ara (Ad, Soyad veya No)</label>
+                        <div class="relative">
+                            <input type="text" id="search-input" oninput="renderStudentTable()" placeholder="Örn: Yılmaz, 1024..." class="w-full rounded-lg border border-slate-300 bg-slate-50 pl-9 pr-3 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200 outline-none transition">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                    </div>
+                    <!-- Arama Kapsamı -->
+                    <div class="md:col-span-2 flex items-center h-[42px]">
+                        <label class="inline-flex items-center cursor-pointer select-none">
+                            <input type="checkbox" id="global-search-toggle" onchange="renderStudentTable()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                            <span class="ml-2 text-xs font-medium text-slate-700">Tüm okulda ara</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- e-Okul Formatında Sınıf Listesi Kartı -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Sınıf Başlık Bilgileri -->
+                <div id="class-header-info" class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 id="current-class-title" class="text-lg font-bold text-slate-900">Ana Sınıfı / A Şubesi Sınıf Listesi</h2>
+                        <div class="flex flex-wrap gap-x-6 gap-y-1 mt-1 text-xs text-slate-600">
+                            <span id="current-class-teacher"><strong>Sınıf Öğretmeni:</strong> -</span>
+                            <span id="current-class-vp"><strong>Müdür Yardımcısı:</strong> -</span>
+                        </div>
+                    </div>
+                    <!-- Sınıf İçi Özet Sayaçları -->
+                    <div id="class-summary-badges" class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200">Kız: <span id="badge-kiz">0</span></span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">Erkek: <span id="badge-erkek">0</span></span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">Toplam: <span id="badge-toplam">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Tablo -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                <th class="py-3 px-4 w-16 text-center">S.No</th>
+                                <th class="py-3 px-4 w-28">Öğrenci No</th>
+                                <th id="col-class-header" class="py-3 px-4 hidden">Sınıf / Şube</th>
+                                <th class="py-3 px-4">Adı</th>
+                                <th class="py-3 px-4">Soyadı</th>
+                                <th class="py-3 px-4 w-28">Cinsiyeti</th>
+                                <th class="py-3 px-4 w-56 text-center bg-rose-50 text-rose-800 border-l border-rose-200">KVKK (Fotoğraf İzni Yok)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body" class="divide-y divide-slate-200 text-sm">
+                            <!-- JavaScript ile doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-table-state" class="hidden py-12 text-center text-slate-500 text-sm">
+                    Arama kriterinize uygun öğrenci bulunamadı.
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: YAZDIRMA ŞABLONU / PDF ÇIKTISI -->
+        <section id="view-print" class="hidden space-y-6">
+            <!-- Kontrol ve Sınıf Çoklu Seçim Paneli (Yazdırmada Gizlenir) -->
+            <div class="no-print bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Yazdırma Şablonu & PDF Oluşturucu</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Çıktıda görünmesini istediğiniz sınıf(ları) işaretleyin. Sadece <strong>KVKK fotoğraf izni olmayan</strong> öğrenciler listelenir.</p>
+                    </div>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        PDF Olarak Yazdır
+                    </button>
+                </div>
+
+                <!-- Hızlı Kademe Filtreleri -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-600 mr-1">Hızlı Seçim:</span>
+                    <button onclick="selectPrintClasses('all')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-800 text-white hover:bg-slate-700">Tümünü Seç</button>
+                    <button onclick="selectPrintClasses('marked')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Sadece Kayıtlı Olanlar</button>
+                    <button onclick="selectPrintClasses('none')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">Temizle</button>
+                    <div class="h-4 w-px bg-slate-300 mx-1"></div>
+                    <button onclick="selectPrintClasses('ana')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">Ana Sınıfı</button>
+                    <button onclick="selectPrintClasses('1')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">1. Sınıflar</button>
+                    <button onclick="selectPrintClasses('2')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">2. Sınıflar</button>
+                    <button onclick="selectPrintClasses('3')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">3. Sınıflar</button>
+                    <button onclick="selectPrintClasses('4')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">4. Sınıflar</button>
+                    <button onclick="selectPrintClasses('ozel')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">Özel Eğitim</button>
+                </div>
+
+                <!-- Sınıf Çoklu Seçim Kutuları -->
+                <div id="print-class-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Canlı A4 Yazdırma Önizleme Alanı -->
+            <div class="print-page" id="print-preview-area">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Bildirim Kutusu -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none translate-y-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Kaydedildi</span>
     </div>
-  </header>
 
-  <div class="container">
-    <div class="tabs no-print">
-      <button class="tab-btn active" onclick="switchTab('list')" id="tabList">1. Sınıf & Öğrenci Seçimi</button>
-      <button class="tab-btn" onclick="switchTab('print')" id="tabPrint">2. Yazdırma / PDF Şablonu</button>
-    </div>
+    <script>
+        // --- 1. VERİ SETİ (e-Okul PDF Listesinden Gömülü 35 Sınıf ve Tüm Öğrenciler) ---
+        const RAW_DATA = [
+            {
+                name: "Ana Sınıfı / A Şubesi", teacher: "NURAY KAHRAMAN", vp: "YAPRAK ÖZDEMİR", grade: "ana",
+                students: "1,271,KAYS,AHMED,Erkek; 2,284,BEREN SARE,YÜCEL,Kız; 3,321,ROZA,SEVİM,Kız; 4,325,NİSANUR,BALEK,Kız; 5,1010,MİRAY ZEHRA,ALKIŞ,Kız; 6,1019,ÖMER ASAF,KAYA,Erkek; 7,1020,NİSA,BEKTAŞ,Kız; 8,1028,BUĞLEM,ÖLMEZ,Kız; 9,1030,ARAF,HALİLOĞLU,Erkek; 10,1032,PERİHAN DENİZ,SEVİM,Kız; 11,1042,HAMDİ KAYRA,ATABEY,Erkek; 12,1046,EDA,YILDIZ,Kız; 13,1047,AZRA,AĞIRMAN,Kız; 14,1057,ZÜMRA,ÖLMEZ,Kız; 15,1066,ELİFSU,ÖZASLAN,Kız; 16,1068,GÜLCE,AKÇAY,Kız; 17,1073,AYBARS,AVCİ,Erkek; 18,1076,UMAY AYBÜKE,GÜNEŞ,Kız; 19,1082,MİRA,KILIÇ,Kız"
+            },
+            {
+                name: "Ana Sınıfı / B Şubesi", teacher: "GÜLGÜN TOPAK", vp: "YAPRAK ÖZDEMİR", grade: "ana",
+                students: "1,254,YUNUS EMRE,YANĞ,Erkek; 2,1011,MİRAÇ,KARAKAŞ,Erkek; 3,1024,DORUK,KUZU,Erkek; 4,1031,ASEL,GAŞİ,Kız; 5,1039,ZÜMRA,İNALTEKİN,Kız; 6,1041,REYAN,SALUK,Kız; 7,1059,MERYEM,CEYHAN,Kız; 8,1061,ASYA,BUDAK,Kız; 9,1062,DOĞA,DALKILIÇ,Kız; 10,1064,KAYS,HAMİD,Erkek; 11,1065,YASEMİN ELENA,SUNA,Kız; 12,1069,MİRAY,DERDİYOK,Kız; 13,1070,MİHRA,KARA,Kız; 14,1074,POYRAZ,EFE,Erkek; 15,1075,DENİZ ATLAS,SELÇİN,Erkek"
+            },
+            {
+                name: "Ana Sınıfı / C Şubesi", teacher: "BURCU GÜLER", vp: "YAPRAK ÖZDEMİR", grade: "ana",
+                students: "1,286,AYÇA,SUBAŞI,Kız; 2,1000,ASEL,HALİLOĞLU,Kız; 3,1006,HİRA,KOBAN,Kız; 4,1008,AYAZ,OĞUZ,Erkek; 5,1012,ASYA BUĞLEM,CEBE,Kız; 6,1013,ABDULLAH EREN,ÜNALDI,Erkek; 7,1014,ARİF EFE,AKDOĞAN,Erkek; 8,1016,BUĞRA ARDIL,GÜLTEKİN,Erkek; 9,1021,ELA,YILDIRIM,Kız; 10,1022,MAVİ NİL,YÜCEL,Kız; 11,1025,İLHAN,ERTEKİN,Erkek; 12,1026,YAĞIZ ALP,GÜMÜŞ,Erkek; 13,1033,GÜLCE,ÇETİN,Kız; 14,1035,BEYZA NUR,GÖKDEMİR,Kız; 15,1036,DEFNE,BEKTAŞ,Kız; 16,1037,MASAL,TOK,Kız; 17,1038,ALİ KEMAL,ÖZÇELİK,Erkek; 18,1043,ERİM,DÖNMEZ,Erkek; 19,1055,ALPARSLAN,ÇAKICI,Erkek; 20,1453,ALP,KARAÜCE,Erkek"
+            },
+            {
+                name: "Ana Sınıfı / D Şubesi", teacher: "EZGİ TÜZÜN AKTI", vp: "YAPRAK ÖZDEMİR", grade: "ana",
+                students: "1,262,MASAL LINA,OGIŞ,Kız; 2,1009,CİHANGİR,YILMAZOĞLU,Erkek; 3,1015,EGE,GENÇ,Erkek; 4,1017,ZEKİ,YURT,Erkek; 5,1018,ÖMER ASAF,KOÇAK,Erkek; 6,1023,ARİF EGE,BALIKÇI,Erkek; 7,1027,ZEYNEP ADA,AYAN,Kız; 8,1029,KUZEY,ÇAVDAR,Erkek; 9,1034,ALPARSLAN YİĞİT,KILIÇ,Erkek; 10,1044,ESLEM,KARAHAN,Kız; 11,1045,ELİF,TÜRKDÖNMEZ,Kız; 12,1048,HÜSEYİN,KARAPINAR,Erkek; 13,1049,YAKUP EFE,ÇAĞI,Erkek; 14,1056,İPEK SU,YİĞİT,Kız; 15,1060,LİMAR,ZERZUR,Kız; 16,1072,ASEL MAVİ,ESER,Kız; 17,1077,BARAN ASAF,ULUS,Erkek; 18,1079,ÜLKÜ RAVZA,YANIK,Kız"
+            },
+            {
+                name: "1. Sınıf / A Şubesi", teacher: "AYTEN DÜLGER", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,38,HÜMEYRA,KAYA,Kız; 2,51,CELAL,YILIK,Erkek; 3,83,OĞUZ KAĞAN,YILMAZ,Erkek; 4,87,AREL TAHA,AKTAŞ,Erkek; 5,119,ASİL,İNALTEKİN,Erkek; 6,123,BULUT,KILIÇ,Erkek; 7,146,ASEL,BAYRAKTAR,Kız; 8,164,MUHAMMED SİRACEDDİN,BİNGÖL,Erkek; 9,203,ERTUĞRUL,SARIBAŞ,Erkek; 10,216,TUSEM,GÜNEŞ,Kız; 11,217,EYLÜL,SÜRÜCÜ,Kız; 12,237,KEREM KUZEY,AVCI,Erkek; 13,245,EMİR,YILDIRIM,Erkek; 14,248,ROLA,ALNASANİ,Kız; 15,296,HİMMET EMRE,NERGİZ,Erkek; 16,301,ELİF MERYEM,ÖNCÜ,Kız; 17,310,EBRAR,YEŞİLYURT,Kız; 18,311,EFE,AKDEMİR,Erkek; 19,323,HAMZA,YAŞAR,Erkek; 20,331,MERYEM TÜRKAN,TANJU,Kız; 21,337,AHMET ONUR,YILMAZ,Erkek; 22,375,MELİSA,SERT,Kız; 23,382,LİN,UBEYD,Kız; 24,415,YAMAÇ ASAF,ONGUN,Erkek; 25,417,YAŞAR EFE,SAVAŞ,Erkek; 26,913,AMİNE,KIZILCA,Kız"
+            },
+            {
+                name: "1. Sınıf / B Şubesi", teacher: "TÜLAY DERDİYOK", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,10,AKIN,KARA,Erkek; 2,22,OĞUZ KAĞAN,ORHAN,Erkek; 3,37,MEHMET ASAF,AVCI,Erkek; 4,58,MERT ALİ,DUMAN,Erkek; 5,59,LİNA,EROL,Kız; 6,75,ŞÜKRÜ BURAK,AÇIL,Erkek; 7,81,ASLI,GERGİN,Kız; 8,86,FURKAN,TÜRKDÖNMEZ,Erkek; 9,101,POYRAZ,ÇINAR,Erkek; 10,125,KUZEY,KARAGÜNEY,Erkek; 11,144,FERHAT,KARAHAN,Erkek; 12,159,GÜNEŞ MEYRA,AVCİ,Kız; 13,195,BÜŞRA,DİLEK,Kız; 14,219,SANCAR EFE,NAMLI,Erkek; 15,238,BELGİN TURNA,AKYOLALAN,Kız; 16,241,DURU,ERKEK,Kız; 17,251,TESLİM,ELALİ,Kız; 18,260,FADİME ASEL,ÖLMEZ,Kız; 19,275,ZİNNET ALYA,GÜLER,Kız; 20,319,ERVA GÖKÇE,BARİŞ,Kız; 21,332,EYMEN ATA,AKTEPE,Erkek; 22,353,YİĞİT,KELEŞ,Erkek; 23,500,BELİNAY,BECERİKLİ,Kız; 24,737,ALPARSLAN,AVCİ,Erkek; 25,895,SELİM,FITRAVİ,Erkek"
+            },
+            {
+                name: "1. Sınıf / C Şubesi", teacher: "GÜLER MURATOĞLU", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,23,BESTE,ALTAN,Kız; 2,29,MEHMET TALHA,DİLER,Erkek; 3,31,ASLI,DEMİR,Kız; 4,48,ARDA,TEKİN,Erkek; 5,54,BATU,FAAL,Erkek; 6,82,AHMET EREN,ERTUNÇ,Erkek; 7,85,NECATİ,GEZİCİ,Erkek; 8,89,GÜLCE,KAPTAN,Kız; 9,93,ZÜMRA LİNA,ÇELİK,Kız; 10,97,ENSAR,GÜZEL,Erkek; 11,111,FURKAN ARAF,ULUS,Erkek; 12,126,MUHAMMED MİRAÇ,GÜÇLÜ,Erkek; 13,133,HAFSA MASAL,TOZOĞLU,Kız; 14,148,DENİZ,ÖZLÜ,Erkek; 15,167,EYE,ELSEMU,Kız; 16,176,AYAZ,GEZİCİ,Erkek; 17,191,ALYA,AKPINAR,Kız; 18,316,MUSTAFA MUAZ,AĞIRBAŞ,Erkek; 19,318,EMİNE ESMA,ER,Kız; 20,334,MİRAÇ EFE,ŞAHAN,Erkek; 21,354,MİRAN ALİ,UZUN,Erkek; 22,357,LİNA,ÖNOL,Kız; 23,749,MUAZ,BAHADIR,Erkek; 24,1566,ŞURUK,ALAHMAD,Kız"
+            },
+            {
+                name: "1. Sınıf / D Şubesi", teacher: "FUAT ÖZTÜRK", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,7,ALPARSLAN,TEMEL,Erkek; 2,15,ASİL,DİNCER,Erkek; 3,30,DEVRİM,DOLGUN,Erkek; 4,92,KÜBRA NİL,ACA,Kız; 5,121,UĞUR,DERDİYOK,Erkek; 6,124,BEDİRHAN,DİRİER,Erkek; 7,127,GÖKALP,KAHRAMAN,Erkek; 8,138,ALPEREN,ERTUĞRUL,Erkek; 9,140,BURAK,HAZIR,Erkek; 10,166,EVRİM IŞIL,TAPAN,Kız; 11,193,HİRA,ÇAVUŞOĞLU,Kız; 12,206,GÖKÇE,ÖZMEN,Kız; 13,209,ÖYKÜ,KODALAK,Kız; 14,239,AMİNE,ALP,Kız; 15,276,ZÜLEYHA,CEYHAN,Kız; 16,277,ÖMER,YİĞİT,Erkek; 17,291,BÜŞRA HATUN,KAYA,Kız; 18,304,HALİL EGE,UYAR,Erkek; 19,307,EBRAR,ALDEMİR,Kız; 20,315,ASİL BURAK,CENGİZ,Erkek; 21,333,MILA,SAYDAM,Kız; 22,410,SEYYİD ÖMER,DÜZ,Erkek; 23,894,LEYAN,AL ELIWI,Kız; 24,1360,ABDULHEY,ALEZZO,Erkek; 25,2025,YUSUF,ELHAC İBRAHİM,Erkek"
+            },
+            {
+                name: "1. Sınıf / E Şubesi", teacher: "SİNEM TİRYAKİ", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,17,İMAN,BEDEVİ,Kız; 2,25,MUHAMMED ALİ,ARAT,Erkek; 3,39,ZEYD,ATLI,Erkek; 4,45,ASEL,HAN,Kız; 5,49,AYBERK,ÖZMEN,Erkek; 6,56,ZELİHANUR,GÜNER,Kız; 7,66,EFE,KOPUK,Erkek; 8,98,TOPRAK,AKALAN,Erkek; 9,104,YİĞİT EFE,ŞİRİN,Erkek; 10,115,EREN,AKSOY,Erkek; 11,129,AİŞE ZÜLEYHA,YEŞİLYURT,Kız; 12,137,UĞURCAN,TURHAN,Erkek; 13,139,AMİNE ASEL,YILDIRIM,Kız; 14,162,AYBÜKE,MUSUL,Kız; 15,177,BÜKRE,GÜLER,Kız; 16,207,KENAN,DEMİREL,Erkek; 17,211,BERAY,EROĞLU,Kız; 18,233,MİRAÇ EFE,TOKURCAN,Erkek; 19,243,DENİZ,KUMCU,Kız; 20,289,RÜZGAR,YILDIRIM,Erkek; 21,299,EYLEM,ÖZTÜRK,Kız; 22,320,ESİLA,YAZICI,Kız; 23,342,MUHAMMED EFE,ÇELİK,Erkek; 24,346,MERT EGE,ÇAKMAK,Erkek; 25,347,YİĞİT EGE,ÇAKMAK,Erkek; 26,383,YAĞIZ EGE,ARI,Erkek; 27,407,MUSTAFA ALİ,GENÇ,Erkek"
+            },
+            {
+                name: "1. Sınıf / F Şubesi", teacher: "DURAN KARADAĞ", vp: "ALPER KARAÜCE", grade: "1",
+                students: "1,6,BUSENAZ,AVCİ,Kız; 2,19,MELİS,ANAMAS,Kız; 3,36,FADİME,GÖKTOPRAK,Kız; 4,80,OMAR,DERVİŞ,Erkek; 5,105,KUZEY,ARICI,Erkek; 6,112,MİRAÇ,KÜÇÜK,Erkek; 7,149,YAĞIZ,AKSU,Erkek; 8,168,EFE,EROĞLU,Erkek; 9,178,ENES,POLAT,Erkek; 10,185,DURU,GENÇER,Kız; 11,198,GÖRKEM MİRAÇ,ALÇİÇEK,Erkek; 12,208,ÖMÜR HÜSEYİN,GÜL,Erkek; 13,273,SÜNDÜS,MUHAMMED,Kız; 14,283,DENİZ EGE,GÖK,Erkek; 15,326,LİNA,EMİROĞLU,Kız; 16,328,MERYEM,ŞAHİN,Kız; 17,338,ZEYNEP SERRA,YILMAZ,Kız; 18,349,BARTU,ESER,Erkek; 19,367,ASAF NEBİ,SOLAK,Erkek; 20,368,ZÜMRA MİNA,YALVAÇ,Kız; 21,379,UMUT,ÇAKMAK,Erkek; 22,390,DEMİR,ARSLANÇERİ,Erkek; 23,391,DORUK,ARSLANÇERİ,Erkek; 24,577,ŞAKİR TALHA,GÖKÇE,Erkek"
+            },
+            {
+                name: "1. Sınıf-Orta-Ağır Zihinsel / AA Şubesi", teacher: "Hatice Turan Dinç", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,122,YILMAZEFE,VAROL,Erkek; 2,250,SARE,KARABULUT,Kız; 3,978,UMUT,BARUT,Erkek"
+            },
+            {
+                name: "1. Sınıf-Otistik Hafif / A Şubesi", teacher: "Gülşah Günay Kulak", vp: "YAPRAK ÖZDEMİR", grade: "ozel",
+                students: "1,40,ARAF ERDEM,GÜRSOY,Erkek"
+            },
+            {
+                name: "2. Sınıf / A Şubesi", teacher: "DÖNAY ÇELİK", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,16,NAZİK NUR,ÇETİNKAYA,Kız; 2,46,ADA,MEŞEÇAM,Kız; 3,73,EBRAR MEVA,ZİL,Kız; 4,79,BERAT OSMAN,DİKMEN,Erkek; 5,90,RABIA,DOLGUN,Kız; 6,96,BEYZANUR,AŞAN,Kız; 7,102,MİRAY,AKBULUT,Kız; 8,114,MEHMET TUĞRA,SERT,Erkek; 9,141,EYMEN,AKSOY,Erkek; 10,183,NEHİR,ACA,Kız; 11,196,MİRAN EYMEN,KILIÇ,Erkek; 12,199,ARAS,KARABULUT,Erkek; 13,246,YİĞİT ÇAĞLAR,BENLİCE,Erkek; 14,287,MENDERES TUNA,ERYILMAZ,Erkek; 15,288,MUHAMMED,UYSAL,Erkek; 16,359,BERRA AKSA,LAÇİNKAYA,Kız; 17,381,AYAZ,AKDAĞ,Erkek; 18,400,DENİZ ASEL,YAZAR,Kız; 19,409,ASEL MİNA,KOÇAK,Kız; 20,414,ZEYNEP,AKTAŞ,Kız; 21,426,MUSTAFA,ŞAHAN,Erkek; 22,429,AHMET MERİÇ,KARAYİĞİT,Erkek; 23,460,BENAY,BEKTEŞ,Kız; 24,461,ÇINAR,AÇAR,Erkek; 25,581,ESRA,KADAN,Kız; 26,851,EGE,MOLLA,Erkek; 27,964,HİRANUR,AKYOL,Kız; 28,986,ZEHRAGÜL,KÖSE,Kız"
+            },
+            {
+                name: "2. Sınıf / B Şubesi", teacher: "SABİRE ÇAVUŞ", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,1,ÖYKÜ,YILMAZ,Kız; 2,64,MUHAMMED FATİH,KARAKAŞ,Erkek; 3,165,EBRAR,ADSİZ,Kız; 4,180,MELİS NAZ,VURAL,Kız; 5,200,BULUT,DEMİRBAŞ,Erkek; 6,257,ARYA SILA,KARACABAY,Kız; 7,258,TAHA,ÖZDEMİR,Erkek; 8,270,EYMEN,BEYAZDAŞ,Erkek; 9,282,ASEL ASYA,GÖKŞEN,Kız; 10,290,MUHAMMED YASİR,YEŞİLYURT,Erkek; 11,345,GÜNEŞ,CAN,Kız; 12,384,ASYA,ÖNCÜ,Kız; 13,405,ELİF LİNA,KARA,Kız; 14,408,YAREN,MENEKŞE,Kız; 15,421,ÖMER,HATİB,Erkek; 16,466,ALPARSLAN KAAN,GÜNEŞ,Erkek; 17,504,UMAY,ATASOY,Kız; 18,528,AHMET EMİR,ÖNCÜ,Erkek; 19,560,AFRA,KARAMAN,Kız; 20,579,YUSUF ALİ,ÇOMAK,Erkek; 21,654,ESİN,LİMUN,Kız; 22,678,YİĞİT ALP,DİNLER,Erkek; 23,702,FEYZA,KASAPOĞLU,Kız; 24,710,EMİNE,EL HASİNO,Kız; 25,798,ARAS EGE,GÖKCE,Erkek; 26,941,FURKAN,AĞBULUT,Erkek; 27,984,YİĞİT EFE,YANAR,Erkek"
+            },
+            {
+                name: "2. Sınıf / C Şubesi", teacher: "ORHAN TORUN", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,20,ESLEM,ŞEN,Kız; 2,24,BATU,SERİN,Erkek; 3,33,KUSAY,HAMİD,Erkek; 4,63,YAĞMUR,GÜLMEDİ,Kız; 5,78,HÜSEYİN KEREM,ÇİTE,Erkek; 6,107,MUSTAFA,KİBAR,Erkek; 7,132,MELEK,ASLAN,Kız; 8,174,HALİL İBRAHİM,ÖZIŞIK,Erkek; 9,256,EYMEN,KELEŞ,Erkek; 10,267,DEFNE,MEZRALI,Kız; 11,285,İBRAHİM AYAZ,GÜLSÜM,Erkek; 12,306,YAREN,AYBEK,Kız; 13,392,ÖYKÜ,ALĞAN,Kız; 14,401,MUHAMMET EYMEN,BALCI,Erkek; 15,438,EGEMEN,ERDOĞAN,Erkek; 16,453,ABDURRAHMAN,HAZZANİ,Erkek; 17,458,ADA,ALTUNTAŞ,Kız; 18,498,BUSENUR,YALÇIN,Kız; 19,545,DİLA,ERDEMİR,Kız; 20,570,GÖKTUĞ,FİDAN,Erkek; 21,814,AZRA,KESKİN,Kız; 22,934,DURU,BULUT,Kız; 23,1280,PELDA,PERAÇİ,Kız; 24,1495,ALYA BEYZA,EROĞLU,Kız; 25,1655,AMMAR,HAMO,Erkek; 26,1950,MEHMET EYMEN,BALOĞLU,Erkek"
+            },
+            {
+                name: "2. Sınıf / D Şubesi", teacher: "HÜLYA ŞELECİ", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,160,EVLA DEREN,DAŞTAN,Kız; 2,161,FERUDUN ARIN,DAŞTAN,Erkek; 3,242,ENES,KIR,Erkek; 4,249,EYMEN ALİ,SAPMAZ,Erkek; 5,255,KEREM ASAF,DABAK,Erkek; 6,280,HATİCE RÜMEYSA,ÖZ,Kız; 7,294,NEHİR,DEMİR,Kız; 8,309,İKRA MERYEM,ÖZDEMİR,Kız; 9,317,FURKAN,SAZAK,Erkek; 10,322,HİRA,BUDAK,Kız; 11,335,ZEYNEP İDİL,GÜNGÖR,Kız; 12,339,GÖKTÜRK HAMZA,GEDİKLİ,Erkek; 13,355,AREN,SUBAŞI,Erkek; 14,370,DERİNSU,KARAKAYACI,Kız; 15,416,YUSUF,EROĞLU,Erkek; 16,420,ZEYNEP,AKSU,Kız; 17,423,ZEHRA,AKSU,Kız; 18,442,YUSUF MAHİR,BİNGÖL,Erkek; 19,444,ÖMER ASAF,KİBAR,Erkek; 20,448,KENAN ARAS,YİĞİT,Erkek; 21,474,ZEYNEP MİLA,BARAN,Kız; 22,537,KEREM ALİ,DAŞDAN,Erkek; 23,562,BİLGEHAN,ÇAVDAR,Erkek; 24,727,ALP KORAL,TÜMER,Erkek; 25,871,DURU,FİLİZ,Kız; 26,914,ASEL HAFSA,KİLAR,Kız; 27,999,MUSTAFA DENİZ,MÜTHİŞ,Erkek; 28,1007,KUMSAL,AKBULUT,Kız; 29,1345,AILIN,GASSANOVA,Kız"
+            },
+            {
+                name: "2. Sınıf / E Şubesi", teacher: "ELİF KILINÇ", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,2,MEHMET GÖKTÜRK,AKBULUT,Erkek; 2,4,TÜRKAN DURU,KÖKSALAN,Kız; 3,65,AHMET PARS,SÖYLEMEZ,Erkek; 4,71,YİĞİT EFE,ÜNAL,Erkek; 5,179,ESİLA,BAHADIR,Kız; 6,202,AHMET,USLU,Erkek; 7,221,ZÜBEYDE,USLU,Kız; 8,226,FATMA,EL ALİVİ,Kız; 9,244,ASEL,BİNİCİ,Kız; 10,274,EYMEN,KARABULUT,Erkek; 11,279,GÜLER NAZ,BUDAK,Kız; 12,297,NİSANUR GÜLSÜM,YILDIRIM,Kız; 13,298,YAĞIZ EFE,KOBAN,Erkek; 14,363,YİĞİT,YİLMAZ,Erkek; 15,377,ELİFNUR,KILIÇ,Kız; 16,385,METE,ÇALIŞLAR,Erkek; 17,395,YAĞMUR,ÜNAL,Kız; 18,450,KERİM SALİH,AKMAN,Erkek; 19,469,ZEHRANUR,ÜNGAN,Kız; 20,501,YUSUF,AKSOY,Erkek; 21,564,KUMSAL,ÖZALAN,Kız; 22,637,EBRAR ALYA,DEDE,Kız; 23,939,EMİR,YÜCEŞAN,Erkek; 24,994,ONUR,TAKMAZ,Erkek; 25,1002,HİRANUR,ZÜLFİ,Kız; 26,1096,UMUT HAKAN,BÜK,Erkek; 27,1320,GAMZE,ABİŞ,Kız; 28,1882,KÜBRA,ÖZER,Kız"
+            },
+            {
+                name: "2. Sınıf / F Şubesi", teacher: "YAŞAM DEMİRCİOĞLU", vp: "YAPRAK ÖZDEMİR", grade: "2",
+                students: "1,35,MEHMET,ERCAN,Erkek; 2,88,FATMA BETÜL,AĞIRMAN,Kız; 3,108,ZEYNEP,AKKUŞ,Kız; 4,145,YUSUF TALHA,KARAKAŞ,Erkek; 5,360,RIDVAN,UBEYD,Erkek; 6,389,YAĞMURMARA,ÇELİK,Kız; 7,432,HİRANUR,HAZNEDAROĞLU,Kız; 8,449,GÖKÇEM,CAN,Kız; 9,452,LİDYA,CANCAN,Kız; 10,455,ZÜMRA ELİF,YANAR,Kız; 11,494,GÜNEŞ,KANTARCI,Kız; 12,506,BERRAK,YILMAZ,Kız; 13,510,MUSTAFA ALİ,ÖZLEŞ,Erkek; 14,547,MUSTAFA,EMET,Erkek; 15,551,MEMDUH ATA,VAROL,Erkek; 16,563,ATIF KAAN,ÇİNİ,Erkek; 17,586,ARAS,ÖMÜR,Erkek; 18,617,SEMİH EYMEN,BEYDİLLİ,Erkek; 19,627,YUDUM,DEMİRBAŞ,Kız; 20,630,MERİH,AYDEMİR,Erkek; 21,633,NURCAN,AKDEMİR,Kız; 22,674,SÜLEYMAN,KAYNAK,Erkek; 23,689,EYMEN,GÖLCÜ,Erkek; 24,700,DAMLA,DAVUTOĞLU,Kız; 25,853,ENDER ARSLAN,KALINBACAK,Erkek; 26,933,BERİL,DEMİRBAŞ,Kız; 27,988,MUHAMMET EMİN,ŞEN,Erkek; 28,989,NECATİCAN,YAVUZ,Erkek; 29,1003,İKRANUR,GÜZEL,Kız; 30,1205,ÖYKÜ,SELVİ,Kız"
+            },
+            {
+                name: "2. Sınıf-Hafif Zihinsel / AA Şubesi", teacher: "FİKRİYE UYSAL UÇKAN", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,201,UMUTCAN,GÜNER,Erkek; 2,259,ASYA,KARAKUŞ,Kız; 3,956,HAFİZE,BALOĞLU,Kız"
+            },
+            {
+                name: "3. Sınıf / A Şubesi", teacher: "FİKRET DEMİR", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,27,RÜYA,KULAK,Kız; 2,47,HÜSEYİN PAMİR,GÜL,Erkek; 3,50,ESİLA,YILMAZ,Kız; 4,53,YEKTA MİLAT,YILDIZ,Erkek; 5,55,MUSACAN,KAHRAMAN,Erkek; 6,142,AHMET GENÇ,AKBAŞ,Erkek; 7,152,AHMET SELİM,KUL,Erkek; 8,171,MAYA,ORHAN,Kız; 9,205,DENİZ,SALDIRIŞ,Erkek; 10,227,FADİMENUR,KIRDAGEZER,Kız; 11,235,EMİR ALİ,TOZOĞLU,Erkek; 12,361,TOPRAK,AKDEMİR,Erkek; 13,399,NEHİR,DEMİRBAŞ,Kız; 14,428,SÜMEYYENUR,KIRÇOVA,Kız; 15,439,DERİN,TOYRAN,Kız; 16,440,YUSUF,ARSLAN,Erkek; 17,462,İKRANUR,KILIÇ,Kız; 18,505,ASYA,ORHAN,Kız; 19,525,BERAT,KAYA,Erkek; 20,623,MUHAMMED EYMEN,KONDAL,Erkek; 21,662,SUDE,BAYRAM,Kız; 22,666,HALİL ATA,SEVİNÇ,Erkek; 23,677,AYŞE,ELHAC İBRAHİM,Kız; 24,803,AYCAN,TAŞDÖVEN,Kız; 25,811,MERYEM,AĞIRBAŞ,Kız; 26,837,HİRANUR,UZUN,Kız; 27,841,NUR ELHUDE,AHMED,Kız; 28,855,ALİ YILMAZ,ESEN,Erkek; 29,898,AHMED,ATLI,Erkek; 30,903,ZEYNEP ECRİN,ÖZCAN,Kız; 31,916,YİĞİT,TOSUNOĞLU,Erkek; 32,1755,ATA YİĞİT,BAYSAL,Erkek"
+            },
+            {
+                name: "3. Sınıf / B Şubesi", teacher: "KEVSER ŞİMŞEK", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,18,DENİZ,KASAR,Kız; 2,21,NUR,İBRAHİM,Kız; 3,91,BUĞLEM,YILMAZOĞLU,Kız; 4,99,CUDİ,BEDEVİ,Kız; 5,120,ELİF,İŞGÜDEN,Kız; 6,128,MELEK,ÖZER,Kız; 7,135,BEREN,İSTANBULLU,Kız; 8,136,NİSA NUR,EFE,Kız; 9,155,ALPARSLAN,YEŞİLYURT,Erkek; 10,156,ECRİN,BOZKURT,Kız; 11,157,KUTAY BÜLENT,ABİŞ,Erkek; 12,172,MERİÇ SALİH,ABİŞ,Erkek; 13,181,MESUT,ASLANATA,Erkek; 14,292,MEHMET ALİ,ÖZCAN,Erkek; 15,293,KÜBRA,GÜRSES,Kız; 16,364,ALİ İHSAN,KALELİ,Erkek; 17,488,FATİH MEHMET,ERİN,Erkek; 18,591,HASRET,ERDEM,Kız; 19,650,EYÜP ASAF,BEKTAŞ,Erkek; 20,652,DERİN,KOYUN,Kız; 21,663,ELİF NAZ,KARAKAŞ,Kız; 22,668,MİRAÇ,ÇELİK,Erkek; 23,694,HAZAL,ÖZTÜRK,Kız; 24,756,EYMEN,KAYA,Erkek; 25,759,AZMİ,ŞEN,Erkek; 26,776,AHMET BUĞRA,DEMİR,Erkek; 27,791,ASEL,DEMİRBİLEK,Kız; 28,804,BERRA,AVCİ,Kız; 29,810,ESİLA,EROĞLU,Kız; 30,813,İKRA,DEMİRTAŞ,Kız; 31,818,MERT,GUNÇE,Erkek; 32,821,ALPEREN,AĞIRMAN,Erkek; 33,926,YUSUF,İBRAHİM,Erkek; 34,949,RÜZGAR,BİLİR,Erkek; 35,1354,DUYGU NEFES,GÜNGÖR,Kız"
+            },
+            {
+                name: "3. Sınıf / C Şubesi", teacher: "AYŞEGÜL KASAR", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,8,ILGIN,EROL,Kız; 2,14,AZRA,KENİR,Kız; 3,28,MEHMET ARAS,ŞAHİN,Erkek; 4,62,TOPRAK EFE,YÜRÜK,Erkek; 5,153,ADNAN AYAZ,KUMCU,Erkek; 6,218,YUSUF,BEDEVİ,Erkek; 7,224,HİRANUR,AKPINAR,Kız; 8,234,GÖKÇE,DÜZMEN,Kız; 9,236,SAMİ,ANIK,Erkek; 10,247,UMAY,ÖZDEMİR,Kız; 11,261,DORUK,ÇİNİ,Erkek; 12,419,FEYZA YÜSRA,KILBAŞ,Kız; 13,555,NAME,ÖZIŞIK,Kız; 14,620,ZEYNEP,KEKLİK,Kız; 15,648,EGEMEN,GÖRMEK,Erkek; 16,653,POLAT,DEMİRBAŞ,Erkek; 17,688,ECE,TOROS,Kız; 18,697,ZÜMRA,KARA,Kız; 19,701,CAN,POLAT,Erkek; 20,711,EYMEN,BAŞ,Erkek; 21,825,BESTE,SARICA,Kız; 22,891,GÖRKEM,KARAPINAR,Erkek; 23,907,ALPEREN,TÜRK,Erkek; 24,908,NİDAL,HALLAK,Erkek; 25,920,HAZAL,ŞAHİN,Kız; 26,930,AREL ERDEM,AYKURT,Erkek; 27,943,MEYS,EL DERVİŞ,Kız; 28,955,FATMA DERİN,İSTANBULLIOĞLU,Kız; 29,1751,ELİF RAVZA,AYDIN,Kız; 30,1752,MUHAMMED YAĞIZ,KAYA,Erkek; 31,1753,İSA,KARAAĞAÇ,Erkek; 32,1754,BUĞLEM NURİYE,VEZİ,Kız"
+            },
+            {
+                name: "3. Sınıf / D Şubesi", teacher: "SİNEM DEMİR TEK", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,11,EFSA NUR,ÇİFTCİ,Kız; 2,41,YAĞMUR LİNA,AKALAN,Kız; 3,44,ALİ TUĞRA,DEMİR,Erkek; 4,61,DURU,GENÇ,Kız; 5,72,HATİCE HİRA,İLKAY,Kız; 6,100,EGE,ÇİNAR,Erkek; 7,116,HAMZA DORUK,DEMİR,Erkek; 8,169,BADE,HANSU,Kız; 9,188,BERİVAN NEHİR,KOTAN,Kız; 10,220,ÖYKÜ,ÖLMEZ,Kız; 11,223,MİRAY DURU,BALOĞLU,Kız; 12,229,EBRU,ÖNAL,Kız; 13,231,EMİR FATİH,ÖRS,Erkek; 14,263,EMİR ASAF,KIZILTAŞ,Erkek; 15,268,İLKER,YAĞIZ,Erkek; 16,269,YİĞİT KAYRA,ÖNCÜ,Erkek; 17,314,CANAN,NERGİZ,Kız; 18,374,MİLA,KASAP,Kız; 19,412,DERİN,TAŞDEMİR,Kız; 20,457,HİRANUR,KÖSE,Kız; 21,485,ENGİN CAN,GÖLCÜ,Erkek; 22,495,FURKAN,AĞYÜREK,Erkek; 23,569,EYMEN,KAYAOĞLU,Erkek; 24,616,ELİF ADA,SEVİK,Kız; 25,676,DORUK,EDİS,Erkek; 26,703,ÖMER ASAF,ÖNCÜ,Erkek; 27,785,OSMAN,YİĞİT,Erkek; 28,812,KAMURAN AYAZ,KANTARCI,Erkek; 29,947,REHEF,EL ALİ,Kız; 30,952,AMMAR,ŞEBBEK,Erkek; 31,958,MEDİNE DURU,KARA,Kız; 32,971,MEHMET EMİR,BAHÇE,Erkek"
+            },
+            {
+                name: "3. Sınıf / E Şubesi", teacher: "BUKET ATALAY", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,131,BARAA,İBRAHİM,Kız; 2,163,DAMLA,UÇAR,Kız; 3,190,BİLAL,GEDİKLİ,Erkek; 4,194,MELEK,TAŞ,Kız; 5,204,ABDULKAFİ,EL ÖMER,Erkek; 6,225,YİĞİT HAMZA,CENGİZ,Erkek; 7,302,UMUT İSA,KILIÇ,Erkek; 8,305,YAĞIZ İSMET,KILIÇ,Erkek; 9,362,ATEŞ,UÇUK,Erkek; 10,371,HİRA,ÇELİK,Kız; 11,387,MUHAMMED ENES,TUNCER,Erkek; 12,425,SALİH ERDEM,YAZAR,Erkek; 13,558,ÖMER ASAF,ERHAN,Erkek; 14,614,MELİN,PEKİN,Kız; 15,671,MUHAMMED EMİR,KOÇAK,Erkek; 16,699,MEHMET ALİ,KOTAN,Erkek; 17,771,KAAN,ALĞAN,Erkek; 18,775,BADE,YİĞİT,Kız; 19,779,ZÜLEYHA,ŞAHİN,Kız; 20,782,AHMETHAN,SARIASLAN,Erkek; 21,792,İKRANUR,KORKMAZ,Kız; 22,794,BEYZA,EMET,Kız; 23,807,MELİKE,İLHAN,Kız; 24,817,SIRAÇ,DURAN,Erkek; 25,827,MEHMET KAĞAN,KAÇAR,Erkek; 26,828,ELİF YAREN,KARTAL,Kız; 27,839,DEFNE ELİF,IŞIK,Kız; 28,912,HAYRUNNİSA,ÇEÇEN,Kız; 29,919,DERİN,AKBULUT,Kız; 30,951,ELİF NAZ,BİLEN,Kız; 31,966,YUSUF AYAZ,GÖRMEK,Erkek; 32,972,YASEMİN,KILBAŞ,Kız; 33,973,YUSUF,CEYLAN,Erkek"
+            },
+            {
+                name: "3. Sınıf / F Şubesi", teacher: "EZGİ ASENA YILDIRIM", vp: "ALPER KARAÜCE", grade: "3",
+                students: "1,12,ZÜLAL,SÖZBİLİR,Kız; 2,52,İKRANUR,AYDENİZ,Kız; 3,68,AYAZ,YANAR,Erkek; 4,76,AFRA NAS,YILDIZ,Kız; 5,110,AHMET ASAF,KOCA,Erkek; 6,130,EBRAR DİLEK,KASAPLAR,Kız; 7,281,İNCİ,KÖSE,Kız; 8,336,ESİLA,ÖZ,Kız; 9,365,HAFİZE,YEŞİLYURT,Kız; 10,373,AHSEN,DEMİRBAŞ,Kız; 11,380,MİR METE,YANAR,Erkek; 12,424,REYYAN,AKA,Kız; 13,443,YİĞİT ARAS,GÜLÇİMEN,Erkek; 14,583,ZEYNEP,ÇAMUR,Kız; 15,588,ESLEM,GERGİN,Kız; 16,608,BAŞAK,EREN,Kız; 17,644,HALİT MİRAÇ,ARAS,Erkek; 18,651,HAMZA TURAN,ÜLBEĞİ,Erkek; 19,692,EMİR,ÖZTÜRK,Erkek; 20,708,HACER,UHEYBİ,Kız; 21,750,HAFSANUR,SERTEL,Kız; 22,773,ELA,GÜLER,Kız; 23,793,EZGİ,YAZIK,Kız; 24,887,NİDAL,AL ELIWI,Erkek; 25,905,İNCİ SU,BÜTÜNER,Kız; 26,1322,MUHAMMED,ŞIHADİ,Erkek"
+            },
+            {
+                name: "3. Sınıf-Orta-Ağır Zihinsel / AA Şubesi", teacher: "Hatice Turan Dinç", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,454,YİĞİT,EMEKDER,Erkek; 2,921,İBRAHİM,ELHAC İBRAHİM,Erkek"
+            },
+            {
+                name: "4. Sınıf / A Şubesi", teacher: "GÖKHAN SÜSLÜ", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,34,ARAS ALİ,SUBAŞI,Erkek; 2,69,MERİH,GÜLMEDİ,Erkek; 3,103,UBAY,ELSEMU,Erkek; 4,117,ABDULLATİF,DERVİŞ,Erkek; 5,154,BERK POYRAZ,GÜÇLİ,Erkek; 6,158,SERHAT,TOLA,Erkek; 7,184,İKRA,YILDIZ,Kız; 8,213,BENGİSU,PEPE,Kız; 9,228,ŞURA,VARSAK,Kız; 10,312,RABIA,BÜSLÜKKARA,Kız; 11,348,MUHAMMED ALİ,GÜNDUK,Erkek; 12,430,ELİF SU,UYSAL,Kız; 13,431,BADE,ÖZIŞIK,Kız; 14,576,MUSTAFA,ÖZASLAN,Erkek; 15,636,HİRA,YILMAZ,Kız; 16,649,ADA,ÇELİK,Kız; 17,656,GENCO,FAAL,Erkek; 18,659,İKLİMYA,GÜVEN,Kız; 19,660,ADA,AKKUŞ,Kız; 20,669,NAZ,KOZAK,Kız; 21,715,SUAT,ÖZKIRAN,Erkek; 22,732,ESİLA,DAĞ,Kız; 23,741,MEHMET,TOSUNOĞLU,Erkek; 24,754,ERTUĞRUL,MERİÇ,Erkek; 25,816,BURAK UBEYDULLAH,MERMİ,Erkek; 26,957,DAVUT KESER,KOTAN,Erkek; 27,1052,DENİZ,AKDEMİR,Erkek; 28,1500,DEFNE SU,KIR,Kız; 29,1556,HÜSEYİN,ŞENKAL,Erkek"
+            },
+            {
+                name: "4. Sınıf / B Şubesi", teacher: "ZEYNEP BİLGEN", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,151,YILDIZ,KURUN,Kız; 2,182,MİRAY SEVİM,GÖZTEPE,Kız; 3,186,ELİF NAZ,BOZKURT,Kız; 4,192,ENES,BUDAK,Erkek; 5,230,MUHAMMED FURKAN,YABALAK,Erkek; 6,300,İSA,AYDOĞAN,Erkek; 7,303,REMZİ,AYDOĞAN,Erkek; 8,330,SEMİHA GÜL,TURAN,Kız; 9,340,GADİR,DABOL,Kız; 10,369,DERYA,KARĞAOĞLU,Kız; 11,388,ALYA NUR,BAL,Kız; 12,451,YİĞİT,ÖNAL,Erkek; 13,467,EBRAR NUR,ÇİÇEK,Kız; 14,489,EYMEN,AKÇELEBİ,Erkek; 15,511,AYŞE,DERVİŞ,Kız; 16,573,BARAN,KILIÇ,Erkek; 17,598,SUDE NAZ,ESER,Kız; 18,629,DENİZ,KARĞAOĞLU,Kız; 19,645,HİRANUR,KORKMAZ,Kız; 20,657,HÜSNA ELİF,KARAKOYUN,Kız; 21,693,FURKAN,ANLI,Erkek; 22,713,HARUN,ŞAHİN,Erkek; 23,724,EYLÜL,DİKMEN,Kız; 24,730,KUZEY,ALDEMİR,Erkek; 25,742,BEREN,AKBULUT,Kız; 26,757,AHMED,SALUK,Erkek; 27,915,ZEYNEP,ÇALIŞKAN,Kız; 28,960,MUHAMMED SAID,ALEZZO,Erkek; 29,1050,ALİ AYAZ,KAZAN,Erkek; 30,1551,CEYDA,FOÇADAN,Kız; 31,1552,AYŞE,SALBAŞ,Kız; 32,1553,HAMZA EYMEN,ERHAN,Erkek"
+            },
+            {
+                name: "4. Sınıf / C Şubesi", teacher: "BÜLENT IŞIK", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,106,SEYFULLAH EROL,AKBAY,Erkek; 2,175,TUANA,ŞİRİN,Kız; 3,210,HALA,EL ÖMER,Kız; 4,265,NERMİN,MUHAMMED,Kız; 5,329,ELA MELEK,DAŞKIN,Kız; 6,352,MEHMET ENES,YILDIRIM,Erkek; 7,376,EGEMEN,ER,Erkek; 8,422,AYŞEGÜL,EKMEN,Kız; 9,530,NİSANUR,KESER,Kız; 10,575,TALHA,ERDOĞAN,Erkek; 11,584,NUR ASYA,BAKIRCİ,Kız; 12,596,AYSİMA,GAŞİ,Kız; 13,600,BİLAL EMRE,ÜNAL,Erkek; 14,647,AYBARS,SEVCAN,Erkek; 15,655,ATA,MEŞEÇAM,Erkek; 16,687,ASYA,GEMİCİ,Kız; 17,704,ELİF,KOÇ,Kız; 18,706,BİLAL,TAKMAZ,Erkek; 19,712,ELİF,TEKÖZ,Kız; 20,717,ASEL,KİBAR,Kız; 21,722,ÇAĞATAY,YILMAZ,Erkek; 22,748,DEVRİM ŞAFAK,SELÇİN,Erkek; 23,755,GÖKTÜRK,MERİÇ,Erkek; 24,777,AHMET AYDIN,BULUT,Erkek; 25,799,UMUT EYMEN,HAN,Erkek; 26,808,NAVİN AYÇA,ERTAŞ,Kız; 27,883,EYMEN ASAF,DAĞ,Erkek; 28,959,HUDE,ALEZZO,Kız; 29,969,MUHAMMED TAHA ADAR,PÜSKÜLLÜ,Erkek; 30,1635,EGEMEN,CEYHAN,Erkek; 31,1651,RABIA BETÜL,ARAS,Kız"
+            },
+            {
+                name: "4. Sınıf / D Şubesi", teacher: "BURCU SELÇİN", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,43,MEMDUHA NEHİR,KÖKSALAN,Kız; 2,60,RAVZA NUR,TOLA,Kız; 3,147,BARBAROS ALİ,ÇAKIR,Erkek; 4,150,BELİNAY,KARABACAK,Kız; 5,173,MUHAMMED TAYYİP,YILDIRIM,Erkek; 6,187,AYŞEGÜL,ÖZCAN,Kız; 7,189,EGEMEN,ALTUNDAĞ,Erkek; 8,253,TALHA,SESSİZ,Erkek; 9,278,AYAZ,AKAY,Erkek; 10,324,YÜSRA NUR,GÜLER,Kız; 11,344,RÜYA DEFNE,KAHYA,Kız; 12,356,MEHMET,DİRLİK,Erkek; 13,378,UMUT DEVRİM,ÖZDEMİR,Erkek; 14,433,ÖZNUR,DUMAN,Kız; 15,436,EBRAR,POLAT,Kız; 16,542,MUHAMMED,ALİ,Erkek; 17,631,ALİ,CARAD,Erkek; 18,641,MİRAÇ,KÖLE,Erkek; 19,642,SUDE,ÖZTÜRK,Kız; 20,705,HAZAL,BOYACI,Kız; 21,720,SONGÜL ESMA,AĞBULUT,Kız; 22,760,YAVUZ SELİM,GÜNEŞ,Erkek; 23,876,EGEMEN,TAN,Erkek; 24,900,İNCİ MİNA,KAYA,Kız; 25,911,GÖZDENUR,POLAT,Kız; 26,1051,AZİZ MUHARREM,ATİLA,Erkek; 27,1053,MUHAMMED,EROĞLU,Erkek; 28,1350,MUSTAFA EVREN,ÖZDEMİR,Erkek; 29,1600,MELİSA,ÇANKAYA,Kız; 30,1601,HAVVA BEREN,ATAK,Kız"
+            },
+            {
+                name: "4. Sınıf / E Şubesi", teacher: "Şeyma Nur Durmuş", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,70,NUR,MUHAMMED,Kız; 2,95,ALA,CARAD,Erkek; 3,109,ECREN CENNET,EROĞLU,Kız; 4,134,HAZAL,ERKMEN,Kız; 5,214,GÜRCAN,ÖLÇER,Kız; 6,222,KENAN YİĞİT,İNANÇ,Erkek; 7,308,ZEYNEP,ACAR,Kız; 8,343,NURAL YAPRAK,CİRİT,Kız; 9,372,FATMA NUR,BÜSLÜKKARA,Kız; 10,393,POLAT,BUDAK,Erkek; 11,398,KÜBRA,YÜCEŞAN,Kız; 12,413,DOĞA NAZAN,ÖZLEŞ,Kız; 13,464,ALİ,BOYACI,Erkek; 14,535,ZEYNEP ŞURA,ALKIŞ,Kız; 15,567,ERTUĞRUL,KARAKAYA,Erkek; 16,580,KERİM,KARALI,Erkek; 17,607,AYŞE,ALAN,Kız; 18,618,ELİF SU,YILDIZAY,Kız; 19,643,İREM,GÖREN,Kız; 20,690,RAFİF,EL ALİ,Kız; 21,707,ÖZGÜR DENİZ,KAYA,Erkek; 22,714,AYŞE HAFSA,ATASEVEN,Kız; 23,725,ELİF,GÜVENDİK,Kız; 24,753,AFRA MELEK,MERİÇ,Kız; 25,857,ECRİN SU,KARADEMİR,Kız; 26,858,UMUTCAN,AKDEMİR,Erkek; 27,1054,ÖMER BERKAN,YILDIZ,Erkek; 28,1656,EMİNE,ABDULKADER ABLAK,Kız; 29,1701,AYŞEGÜL,ÇULHA,Kız"
+            },
+            {
+                name: "4. Sınıf / F Şubesi", teacher: "SELÇUK TOPCUOĞLU", vp: "YAPRAK ÖZDEMİR", grade: "4",
+                students: "1,26,İLDENİZ,KARADAĞ,Kız; 2,74,FATİH KAĞAN,ŞENCAN,Erkek; 3,232,ÖMER HALİS,MUSUL,Erkek; 4,240,SELEN,ÜSTÜNÇAĞ,Kız; 5,272,EBRAR,KOÇOĞLU,Kız; 6,327,FATİH EYMEN,SEVİK,Erkek; 7,366,RAMAZAN EFE,KUZU,Erkek; 8,437,ZEYNEP SARE,ÇALIKUŞ,Kız; 9,446,BADE,ESER,Kız; 10,554,BEDİRHAN,HALİLOĞLU,Erkek; 11,658,ERAY,ÖZEN,Erkek; 12,683,RUE,KENCU,Kız; 13,685,DAVUT ERDEM,DEMİR,Erkek; 14,686,HENA,YİLMAZ,Kız; 15,718,HALİS,DEMİRBAŞ,Erkek; 16,747,DENİZ,TİRYAKİ,Kız; 17,762,İNCİ,AYDIN,Kız; 18,766,ERTUĞRUL,ÇAKICI,Erkek; 19,830,ELİF,ELMACI,Kız; 20,866,MAİDE KÜBRA,YALÇIN,Kız; 21,880,EROL TUNA,SERT,Erkek; 22,917,EMİR ALAY,SARİ,Erkek; 23,1250,ESMA SULTAN,CEBESOY,Kız; 24,1554,POYRAZ,DEMİRBAŞ,Erkek; 25,1650,DURU ELİS,CİCİK,Kız; 26,1700,GÜLŞEN,GÜNDOĞDU,Kız"
+            },
+            {
+                name: "4. Sınıf-Hafif Zihinsel / A Şubesi", teacher: "Zeynep Turan", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,57,SAMET BERAT,KAPLAN,Erkek"
+            },
+            {
+                name: "4. Sınıf-Orta-Ağır Zihinsel / A Şubesi", teacher: "Rümeysa Güler", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,77,FATMA,KILAN,Kız"
+            },
+            {
+                name: "4. Sınıf-Otistik Hafif / A Şubesi", teacher: "Ebru Akpınar Cengiz", vp: "Belirtilmemiş", grade: "ozel",
+                students: "1,5,ASRIN KEREM,KAYAOĞLU,Erkek; 2,170,ERTUĞRUL,CEYLAN,Erkek"
+            }
+        ];
 
-    <!-- SEKME 1: LİSTE -->
-    <section id="viewList" class="card">
-      <div class="controls">
-        <label class="field">
-          Sınıf / Şube Seçin
-          <select id="classSelect" onchange="renderStudentTable()"></select>
-        </label>
-        <label class="field">
-          Öğrenci Ara (Ad, Soyad veya No)
-          <input type="text" id="searchInput" placeholder="Tüm sınıflarda veya seçili sınıfta ara..." oninput="renderStudentTable()" />
-        </label>
-        <label class="field">
-          Arama Kapsamı
-          <select id="searchScope" onchange="renderStudentTable()">
-            <option value="class">Sadece Seçili Sınıf</option>
-            <option value="all">Tüm Okul (35 Sınıf)</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="class-meta" id="classMeta"></div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:60px;">S.No</th>
-              <th style="width:100px;">Öğr. No</th>
-              <th>Adı</th>
-              <th>Soyadı</th>
-              <th style="width:90px;">Cinsiyet</th>
-              <th class="check-cell">KVKK İzin Yok</th>
-            </tr>
-          </thead>
-          <tbody id="studentTbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SEKME 2: YAZDIRMA -->
-    <section id="viewPrint" class="card hidden">
-      <div class="no-print">
-        <div class="btn-row" style="margin-bottom: 10px;">
-          <button class="btn" onclick="selectPrintClasses('withData')">Sadece İşaretli Sınıflar</button>
-          <button class="btn" onclick="selectPrintClasses('all')">Tüm Sınıfları Seç</button>
-          <button class="btn" onclick="selectPrintClasses('none')">Seçimi Temizle</button>
-          <button class="btn btn-primary" onclick="window.print()" style="margin-left:auto;">PDF Olarak Yazdır</button>
-        </div>
-        <div class="btn-row" style="margin-bottom: 8px;">
-          <button class="btn" onclick="exportJSON()">JSON Yedek İndir</button>
-          <label class="btn" style="cursor:pointer;">
-            JSON Yedek Yükle
-            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
-          </label>
-        </div>
-        <div class="print-classes-grid" id="printClassesGrid"></div>
-      </div>
-
-      <div class="print-sheet" id="printSheet">
-        <div class="print-header">
-          <h2>T.C. İZMİR VALİLİĞİ — Kemalpaşa / Merkez Cumhuriyet İlkokulu Müdürlüğü</h2>
-          <p>KVKK Kapsamında Fotoğraf Kullanım İzni Olmayan Öğrenci Listesi</p>
-          <p id="printDate" style="font-size:0.78rem; margin-top:4px;"></p>
-        </div>
-        <div id="printContent"></div>
-      </div>
-    </section>
-  </div>
-
-  <div class="toast" id="toast">Kaydedildi</div>
-
-  <script>
-    const CLASSES = [
-      { id:"ana-a", name:"Ana Sınıfı / A", teacher:"NURAY KAHRAMAN", vice:"YAPRAK ÖZDEMİR", students:[[1,271,"KAYS","AHMED","Erkek"],[2,284,"BEREN SARE","YÜCEL","Kız"],[3,321,"ROZA","SEVİM","Kız"],[4,325,"NİSANUR","BALEK","Kız"],[5,1010,"MİRAY ZEHRA","ALKIŞ","Kız"],[6,1019,"ÖMER ASAF","KAYA","Erkek"],[7,1020,"NISA","BEKTAŞ","Kız"],[8,1028,"BUĞLEM","ÖLMEZ","Kız"],[9,1030,"ARAF","HALİLOĞLU","Erkek"],[10,1032,"PERİHAN DENİZ","SEVİM","Kız"],[11,1042,"HAMDİ KAYRA","ATABEY","Erkek"],[12,1046,"EDA","YILDIZ","Kız"],[13,1047,"AZRA","AĞIRMAN","Kız"],[14,1057,"ZÜMRA","ÖLMEZ","Kız"],[15,1066,"ELİFSU","ÖZASLAN","Kız"],[16,1068,"GÜLCE","AKÇAY","Kız"],[17,1073,"AYBARS","AVCİ","Erkek"],[18,1076,"UMAY AYBÜKE","GÜNEŞ","Kız"],[19,1082,"MİRA","KILIÇ","Kız"]] },
-      { id:"ana-b", name:"Ana Sınıfı / B", teacher:"GÜLGÜN TOPAK", vice:"YAPRAK ÖZDEMİR", students:[[1,254,"YUNUS EMRE","YANĞ","Erkek"],[2,1011,"MİRAÇ","KARAKAS","Erkek"],[3,1024,"DORUK","KUZU","Erkek"],[4,1031,"ASEL","GAŞİ","Kız"],[5,1039,"ZÜMRA","İNALTEKİN","Kız"],[6,1041,"REYAN","SALUK","Kız"],[7,1059,"MERYEM","CEYHAN","Kız"],[8,1061,"ASYA","BUDAK","Kız"],[9,1062,"DOĞA","DALKILIÇ","Kız"],[10,1064,"KAYS","HAMİD","Erkek"],[11,1065,"YASEMİN ELENA","SUNA","Kız"],[12,1069,"MİRAY","DERDİYOK","Kız"],[13,1070,"MİHRA","KARA","Kız"],[14,1074,"POYRAZ","EFE","Erkek"],[15,1075,"DENİZ ATLAS","SELÇİN","Erkek"]] },
-      { id:"ana-c", name:"Ana Sınıfı / C", teacher:"BURCU GÜLER", vice:"YAPRAK ÖZDEMİR", students:[[1,286,"AYCA","SUBAŞI","Kız"],[2,1000,"ASEL","HALİLOĞLU","Kız"],[3,1006,"HİRA","KOBAN","Kız"],[4,1008,"AYAZ","OĞUZ","Erkek"],[5,1012,"ASYA BUĞLEM","CEBE","Kız"],[6,1013,"ABDULLAH EREN","ÜNALDI","Erkek"],[7,1014,"ARİF EFE","AKDOĞAN","Erkek"],[8,1016,"BUĞRA ARDIL","GÜLTEKİN","Erkek"],[9,1021,"ELA","YILDIRIM","Kız"],[10,1022,"MAVİ NİL","YÜCEL","Kız"],[11,1025,"İLHAN","ERTEKİN","Erkek"],[12,1026,"YAĞIZ ALP","GÜMÜŞ","Erkek"],[13,1033,"GÜLCE","ÇETİN","Kız"],[14,1035,"BEYZA NUR","GÖKDEMİR","Kız"],[15,1036,"DEFNE","BEKTAŞ","Kız"],[16,1037,"MASAL","TOK","Kız"],[17,1038,"ALİ KEMAL","ÖZÇELİK","Erkek"],[18,1043,"ERİM","DÖNMEZ","Erkek"],[19,1055,"ALPARSLAN","ÇAKICI","Erkek"],[20,1453,"ALP","KARAÜCE","Erkek"]] },
-      { id:"ana-d", name:"Ana Sınıfı / D", teacher:"EZGİ TÜZÜN AKTI", vice:"YAPRAK ÖZDEMİR", students:[[1,262,"MASAL LINA","OGIS","Kız"],[2,1009,"CİHANGİR","YILMAZOĞLU","Erkek"],[3,1015,"EGE","GENÇ","Erkek"],[4,1017,"ZEKİ","YURT","Erkek"],[5,1018,"ÖMER ASAF","KOÇAK","Erkek"],[6,1023,"ARİF EGE","BALIKÇI","Erkek"],[7,1027,"ZEYNEP ADA","AYAN","Kız"],[8,1029,"KUZEY","ÇAVDAR","Erkek"],[9,1034,"ALPARSLAN YİĞİT","KILIÇ","Erkek"],[10,1044,"ESLEM","KARAHAN","Kız"],[11,1045,"ELİF","TÜRKDÖNMEZ","Kız"],[12,1048,"HÜSEYİN","KARAPINAR","Erkek"],[13,1049,"YAKUP EFE","ÇAĞI","Erkek"],[14,1056,"İPEK SU","YİĞİT","Kız"],[15,1060,"LİMAR","ZERZUR","Kız"],[16,1072,"ASEL MAVİ","ESER","Kız"],[17,1077,"BARAN ASAF","ULUS","Erkek"],[18,1079,"ÜLKÜ RAVZA","YANIK","Kız"]] },
-      { id:"1-a", name:"1. Sınıf / A", teacher:"AYTEN DÜLGER", vice:"ALPER KARAÜCE", students:[[1,38,"HÜMEYRA","KAYA","Kız"],[2,51,"CELAL","YILIK","Erkek"],[3,83,"OĞUZ KAĞAN","YILMAZ","Erkek"],[4,87,"AREL TAHA","AKTAŞ","Erkek"],[5,119,"ASİL","İNALTEKİN","Erkek"],[6,123,"BULUT","KILIÇ","Erkek"],[7,146,"ASEL","BAYRAKTAR","Kız"],[8,164,"MUHAMMED SİRACEDDİN","BİNGÖL","Erkek"],[9,203,"ERTUĞRUL","SARIBAS","Erkek"],[10,216,"TUSEM","GÜNEŞ","Kız"],[11,217,"EYLÜL","SÜRÜCÜ","Kız"],[12,237,"KEREM KUZEY","AVCI","Erkek"],[13,245,"EMİR","YILDIRIM","Erkek"],[14,248,"ROLA","ALNASANİ","Kız"],[15,296,"HİMMET EMRE","NERGİZ","Erkek"],[16,301,"ELİF MERYEM","ÖNCÜ","Kız"],[17,310,"EBRAR","YEŞİLYURT","Kız"],[18,311,"EFE","AKDEMİR","Erkek"],[19,323,"HAMZA","YAŞAR","Erkek"],[20,331,"MERYEM TÜRKAN","TANJU","Kız"],[21,337,"AHMET ONUR","YILMAZ","Erkek"],[22,375,"MELİSA","SERT","Kız"],[23,382,"LIN","UBEYD","Kız"],[24,415,"YAMAÇ ASAF","ONGUN","Erkek"],[25,417,"YAŞAR EFE","SAVAS","Erkek"],[26,913,"AMINE","KIZILCA","Kız"]] },
-      { id:"1-b", name:"1. Sınıf / B", teacher:"TÜLAY DERDİYOK", vice:"ALPER KARAÜCE", students:[[1,10,"AKIN","KARA","Erkek"],[2,22,"OĞUZ KAĞAN","ORHAN","Erkek"],[3,37,"MEHMET ASAF","AVCI","Erkek"],[4,58,"MERT ALİ","DUMAN","Erkek"],[5,59,"LINA","EROL","Kız"],[6,75,"ŞÜKRÜ BURAK","AÇIL","Erkek"],[7,81,"ASLI","GERGİN","Kız"],[8,86,"FURKAN","TÜRKDÖNMEZ","Erkek"],[9,101,"POYRAZ","ÇINAR","Erkek"],[10,125,"KUZEY","KARAGÜNEY","Erkek"],[11,144,"FERHAT","KARAHAN","Erkek"],[12,159,"GÜNEŞ MEYRA","AVCİ","Kız"],[13,195,"BÜŞRA","DİLEK","Kız"],[14,219,"SANCAR EFE","NAMLI","Erkek"],[15,238,"BELGİN TURNA","AKYOLALAN","Kız"],[16,241,"DURU","ERKEK","Kız"],[17,251,"TESLİM","ELALİ","Kız"],[18,260,"FADİME ASEL","ÖLMEZ","Kız"],[19,275,"ZİNNET ALYA","GÜLER","Kız"],[20,319,"ERVA GÖKÇE","BARİŞ","Kız"],[21,332,"EYMEN ATA","AKTEPE","Erkek"],[22,353,"YİĞİT","KELEŞ","Erkek"],[23,500,"BELİNAY","BECERİKLİ","Kız"],[24,737,"ALPARSLAN","AVCI","Erkek"],[25,895,"SELİM","FITRAVİ","Erkek"]] },
-      { id:"1-c", name:"1. Sınıf / C", teacher:"GÜLER MURATOĞLU", vice:"ALPER KARAÜCE", students:[[1,23,"BESTE","ALTAN","Kız"],[2,29,"MEHMET TALHA","DİLER","Erkek"],[3,31,"ASLI","DEMİR","Kız"],[4,48,"ARDA","TEKİN","Erkek"],[5,54,"BATU","FAAL","Erkek"],[6,82,"AHMET EREN","ERTUNÇ","Erkek"],[7,85,"NECATİ","GEZİCİ","Erkek"],[8,89,"GÜLCE","KAPTAN","Kız"],[9,93,"ZÜMRA LINA","ÇELİK","Kız"],[10,97,"ENSAR","GÜZEL","Erkek"],[11,111,"FURKAN ARAF","ULUS","Erkek"],[12,126,"MUHAMMED MİRAÇ","GÜÇLÜ","Erkek"],[13,133,"HAFSA MASAL","TOZOĞLU","Kız"],[14,148,"DENİZ","ÖZLÜ","Erkek"],[15,167,"EYE","ELSEMU","Kız"],[16,176,"AYAZ","GEZİCİ","Erkek"],[17,191,"ALYA","AKPINAR","Kız"],[18,316,"MUSTAFA MUAZ","AĞIRBAŞ","Erkek"],[19,318,"EMİNE ESMA","ER","Kız"],[20,334,"MİRAÇ EFE","ŞAHAN","Erkek"],[21,354,"MİRAN ALİ","UZUN","Erkek"],[22,357,"LINA","ÖNOL","Kız"],[23,749,"MUAZ","BAHADIR","Erkek"],[24,1566,"ŞURUK","ALAHMAD","Kız"]] },
-      { id:"1-d", name:"1. Sınıf / D", teacher:"FUAT ÖZTÜRK", vice:"ALPER KARAÜCE", students:[[1,7,"ALPARSLAN","TEMEL","Erkek"],[2,15,"ASİL","DİNCER","Erkek"],[3,30,"DEVRİM","DOLGUN","Erkek"],[4,92,"KÜBRA NİL","ACA","Kız"],[5,121,"UĞUR","DERDİYOK","Erkek"],[6,124,"BEDİRHAN","DİRİER","Erkek"],[7,127,"GÖKALP","KAHRAMAN","Erkek"],[8,138,"ALPEREN","ERTUĞRUL","Erkek"],[9,140,"BURAK","HAZIR","Erkek"],[10,166,"EVRİM IŞIL","TAPAN","Kız"],[11,193,"HİRA","ÇAVUŞOĞLU","Kız"],[12,206,"GÖKÇE","ÖZMEN","Kız"],[13,209,"ÖYKÜ","KODALAK","Kız"],[14,239,"AMINE","ALP","Kız"],[15,276,"ZÜLEYHA","CEYHAN","Kız"],[16,277,"ÖMER","YİĞİT","Erkek"],[17,291,"BÜŞRA HATUN","KAYA","Kız"],[18,304,"HALİL EGE","UYAR","Erkek"],[19,307,"EBRAR","ALDEMİR","Kız"],[20,315,"ASİL BURAK","CENGİZ","Erkek"],[21,333,"MILA","SAYDAM","Kız"],[22,410,"SEYYİD ÖMER","DÜZ","Erkek"],[23,894,"LEYAN","AL ELIWI","Kız"],[24,1360,"ABDULHEY","ALEZZO","Erkek"],[25,2025,"YUSUF","ELHAC İBRAHİM","Erkek"]] },
-      { id:"1-e", name:"1. Sınıf / E", teacher:"SİNEM TİRYAKİ", vice:"ALPER KARAÜCE", students:[[1,17,"IMAN","BEDEVİ","Kız"],[2,25,"MUHAMMED ALI","ARAT","Erkek"],[3,39,"ZEYD","ATLI","Erkek"],[4,45,"ASEL","HAN","Kız"],[5,49,"AYBERK","ÖZMEN","Erkek"],[6,56,"ZELİHANUR","GÜNER","Kız"],[7,66,"EFE","KOPUK","Erkek"],[8,98,"TOPRAK","AKALAN","Erkek"],[9,104,"YİĞİT EFE","ŞİRİN","Erkek"],[10,115,"EREN","AKSOY","Erkek"],[11,129,"AİŞE ZÜLEYHA","YEŞİLYURT","Kız"],[12,137,"UĞURCAN","TURHAN","Erkek"],[13,139,"AMINE ASEL","YILDIRIM","Kız"],[14,162,"AYBÜKE","MUSUL","Kız"],[15,177,"BÜKRE","GÜLER","Kız"],[16,207,"KENAN","DEMİREL","Erkek"],[17,211,"BERAY","EROĞLU","Kız"],[18,233,"MİRAÇ EFE","TOKURCAN","Erkek"],[19,243,"DENİZ","KUMCU","Kız"],[20,289,"RÜZGAR","YILDIRIM","Erkek"],[21,299,"EYLEM","ÖZTÜRK","Kız"],[22,320,"ESİLA","YAZICI","Kız"],[23,342,"MUHAMMED EFE","ÇELİK","Erkek"],[24,346,"MERT EGE","ÇAKMAK","Erkek"],[25,347,"YİĞİT EGE","ÇAKMAK","Erkek"],[26,383,"YAĞIZ EGE","ARI","Erkek"],[27,407,"MUSTAFA ALİ","GENÇ","Erkek"]] },
-      { id:"1-f", name:"1. Sınıf / F", teacher:"DURAN KARADAĞ", vice:"ALPER KARAÜCE", students:[[1,6,"BUSENAZ","AVCI","Kız"],[2,19,"MELİS","ANAMAS","Kız"],[3,36,"FADİME","GÖKTOPRAK","Kız"],[4,80,"OMAR","DERVİŞ","Erkek"],[5,105,"KUZEY","ARICI","Erkek"],[6,112,"MİRAÇ","KÜÇÜK","Erkek"],[7,149,"YAĞIZ","AKSU","Erkek"],[8,168,"EFE","EROĞLU","Erkek"],[9,178,"ENES","POLAT","Erkek"],[10,185,"DURU","GENÇER","Kız"],[11,198,"GÖRKEM MİRAÇ","ALÇİÇEK","Erkek"],[12,208,"ÖMÜR HÜSEYİN","GÜL","Erkek"],[13,273,"SÜNDÜS","MUHAMMED","Kız"],[14,283,"DENİZ EGE","GÖK","Erkek"],[15,326,"LINA","EMİROĞLU","Kız"],[16,328,"MERYEM","ŞAHİN","Kız"],[17,338,"ZEYNEP SERRA","YILMAZ","Kız"],[18,349,"BARTU","ESER","Erkek"],[19,367,"ASAF NEBİ","SOLAK","Erkek"],[20,368,"ZÜMRA MINA","YALVAÇ","Kız"],[21,379,"UMUT","ÇAKMAK","Erkek"],[22,390,"DEMİR","ARSLANÇERİ","Erkek"],[23,391,"DORUK","ARSLANÇERİ","Erkek"],[24,577,"ŞAKİR TALHA","GÖKÇE","Erkek"]] },
-      { id:"1-ozel-aa", name:"1. Sınıf-Orta-Ağır Zihinsel / AA", teacher:"Hatice Turan Dinç", vice:"", students:[[1,122,"YILMAZEFE","VAROL","Erkek"],[2,250,"SARE","KARABULUT","Kız"],[3,978,"UMUT","BARUT","Erkek"]] },
-      { id:"1-otiz-a", name:"1. Sınıf-Otistik Hafif / A", teacher:"Gülşah Günay Kulak", vice:"YAPRAK ÖZDEMİR", students:[[1,40,"ARAF ERDEM","GÜRSOY","Erkek"]] },
-      { id:"2-a", name:"2. Sınıf / A", teacher:"DÖNAY ÇELİK", vice:"YAPRAK ÖZDEMİR", students:[[1,16,"NAZİK NUR","ÇETİNKAYA","Kız"],[2,46,"ADA","MEŞEÇAM","Kız"],[3,73,"EBRAR MEVA","ZİL","Kız"],[4,79,"BERAT OSMAN","DİKMEN","Erkek"],[5,90,"RABIA","DOLGUN","Kız"],[6,96,"BEYZANUR","AŞAN","Kız"],[7,102,"MİRAY","AKBULUT","Kız"],[8,114,"MEHMET TUĞRA","SERT","Erkek"],[9,141,"EYMEN","AKSOY","Erkek"],[10,183,"NEHİR","ACA","Kız"],[11,196,"MİRAN EYMEN","KILIÇ","Erkek"],[12,199,"ARAS","KARABULUT","Erkek"],[13,246,"YİĞİT ÇAĞLAR","BENLİCE","Erkek"],[14,287,"MENDERES TUNA","ERYILMAZ","Erkek"],[15,288,"MUHAMMED","UYSAL","Erkek"],[16,359,"BERRA AKSA","LAÇİNKAYA","Kız"],[17,381,"AYAZ","AKDAĞ","Erkek"],[18,400,"DENİZ ASEL","YAZAR","Kız"],[19,409,"ASEL MİNA","KOÇAK","Kız"],[20,414,"ZEYNEP","AKTAŞ","Kız"],[21,426,"MUSTAFA","SAHAN","Erkek"],[22,429,"AHMET MERİÇ","KARAYİĞİT","Erkek"],[23,460,"BENAY","BEKTEŞ","Kız"],[24,461,"ÇINAR","AÇAR","Erkek"],[25,581,"ESRA","KADAN","Kız"],[26,851,"EGE","MOLLA","Erkek"],[27,964,"HİRANUR","AKYOL","Kız"],[28,986,"ZEHRAGÜL","KÖSE","Kız"]] },
-      { id:"2-b", name:"2. Sınıf / B", teacher:"SABİRE ÇAVUŞ", vice:"YAPRAK ÖZDEMİR", students:[[1,1,"ÖYKÜ","YILMAZ","Kız"],[2,64,"MUHAMMED FATİH","KARAKAŞ","Erkek"],[3,165,"EBRAR","ADSİZ","Kız"],[4,180,"MELİS NAZ","VURAL","Kız"],[5,200,"BULUT","DEMİRBAŞ","Erkek"],[6,257,"ARYA SILA","KARACABAY","Kız"],[7,258,"TAHA","ÖZDEMİR","Erkek"],[8,270,"EYMEN","BEYAZDAŞ","Erkek"],[9,282,"ASEL ASYA","GÖKSEN","Kız"],[10,290,"MUHAMMED YASİR","YEŞİLYURT","Erkek"],[11,345,"GÜNEŞ","CAN","Kız"],[12,384,"ASYA","ÖNCÜ","Kız"],[13,405,"ELİF LINA","KARA","Kız"],[14,408,"YAREN","MENEKŞE","Kız"],[15,421,"ÖMER","HATİB","Erkek"],[16,466,"ALPARSLAN KAAN","GÜNEŞ","Erkek"],[17,504,"UMAY","ATASOY","Kız"],[18,528,"AHMET EMİR","ÖNCÜ","Erkek"],[19,560,"AFRA","KARAMAN","Kız"],[20,579,"YUSUF ALİ","ÇOMAK","Erkek"],[21,654,"ESİN","LIMUN","Kız"],[22,678,"YİĞİT ALP","DİNLER","Erkek"],[23,702,"FEYZA","KASAPOĞLU","Kız"],[24,710,"EMİNE","EL HASINO","Kız"],[25,798,"ARAS EGE","GÖKCE","Erkek"],[26,941,"FURKAN","AĞBULUT","Erkek"],[27,984,"YİĞİT EFE","YANAR","Erkek"]] },
-      { id:"2-c", name:"2. Sınıf / C", teacher:"ORHAN TORUN", vice:"YAPRAK ÖZDEMİR", students:[[1,20,"ESLEM","ŞEN","Kız"],[2,24,"BATU","SERİN","Erkek"],[3,33,"KUSAY","HAMİD","Erkek"],[4,63,"YAĞMUR","GÜLMEDİ","Kız"],[5,78,"HÜSEYİN KEREM","CITE","Erkek"],[6,107,"MUSTAFA","KİBAR","Erkek"],[7,132,"MELEK","ASLAN","Kız"],[8,174,"HALİL İBRAHİM","ÖZIŞIK","Erkek"],[9,256,"EYMEN","KELES","Erkek"],[10,267,"DEFNE","MEZRALI","Kız"],[11,285,"İBRAHİM AYAZ","GÜLSÜM","Erkek"],[12,306,"YAREN","AYBEK","Kız"],[13,392,"ÖYKÜ","ALĞAN","Kız"],[14,401,"MUHAMMET EYMEN","BALCI","Erkek"],[15,438,"EGEMEN","ERDOĞAN","Erkek"],[16,453,"ABDURRAHMAN","HAZZANİ","Erkek"],[17,458,"ADA","ALTUNTAS","Kız"],[18,498,"BUSENUR","YALÇIN","Kız"],[19,545,"DILA","ERDEMİR","Kız"],[20,570,"GÖKTUĞ","FİDAN","Erkek"],[21,814,"AZRA","KESKİN","Kız"],[22,934,"DURU","BULUT","Kız"],[23,1280,"PELDA","PERAÇİ","Kız"],[24,1495,"ALYA BEYZA","EROĞLU","Kız"],[25,1655,"AMMAR","HAMO","Erkek"],[26,1950,"MEHMET EYMEN","BALOĞLU","Erkek"]] },
-      { id:"2-d", name:"2. Sınıf / D", teacher:"HÜLYA ŞELECİ", vice:"YAPRAK ÖZDEMİR", students:[[1,160,"EVLA DEREN","DASTAN","Kız"],[2,161,"FERUDUN ARIN","DAŞTAN","Erkek"],[3,242,"ENES","KIR","Erkek"],[4,249,"EYMEN ALİ","SAPMAZ","Erkek"],[5,255,"KEREM ASAF","DABAK","Erkek"],[6,280,"HATİCE RÜMEYSA","ÖZ","Kız"],[7,294,"NEHİR","DEMİR","Kız"],[8,309,"İKRA MERYEM","ÖZDEMİR","Kız"],[9,317,"FURKAN","SAZAK","Erkek"],[10,322,"HİRA","BUDAK","Kız"],[11,335,"ZEYNEP İDİL","GÜNGÖR","Kız"],[12,339,"GÖKTÜRK HAMZA","GEDİKLİ","Erkek"],[13,355,"AREN","SUBAŞI","Erkek"],[14,370,"DERINSU","KARAKAYACI","Kız"],[15,416,"YUSUF","EROĞLU","Erkek"],[16,420,"ZEYNEP","AKSU","Kız"],[17,423,"ZEHRA","AKSU","Kız"],[18,442,"YUSUF MAHİR","BİNGÖL","Erkek"],[19,444,"ÖMER ASAF","KİBAR","Erkek"],[20,448,"KENAN ARAS","YİĞİT","Erkek"],[21,474,"ZEYNEP MILA","BARAN","Kız"],[22,537,"KEREM ALİ","DAŞDAN","Erkek"],[23,562,"BİLGEHAN","ÇAVDAR","Erkek"],[24,727,"ALP KORAL","TÜMER","Erkek"],[25,871,"DURU","FİLİZ","Kız"],[26,914,"ASEL HAFSA","KİLAR","Kız"],[27,999,"MUSTAFA DENİZ","MÜTHİŞ","Erkek"],[28,1007,"KUMSAL","AKBULUT","Kız"],[29,1345,"AILIN","GASSANOVA","Kız"]] },
-      { id:"2-e", name:"2. Sınıf / E", teacher:"ELİF KILINÇ", vice:"YAPRAK ÖZDEMİR", students:[[1,2,"MEHMET GÖKTÜRK","AKBULUT","Erkek"],[2,4,"TÜRKAN DURU","KÖKSALAN","Kız"],[3,65,"AHMET PARS","SÖYLEMEZ","Erkek"],[4,71,"YİĞİT EFE","ÜNAL","Erkek"],[5,179,"ESİLA","BAHADIR","Kız"],[6,202,"AHMET","USLU","Erkek"],[7,221,"ZÜBEYDE","USLU","Kız"],[8,226,"FATMA","EL ALİVİ","Kız"],[9,244,"ASEL","BİNİCİ","Kız"],[10,274,"EYMEN","KARABULUT","Erkek"],[11,279,"GÜLER NAZ","BUDAK","Kız"],[12,297,"NISANUR GÜLSÜM","YILDIRIM","Kız"],[13,298,"YAĞIZ EFE","KOBAN","Erkek"],[14,363,"YİĞİT","YILMAZ","Erkek"],[15,377,"ELİFNUR","KILIÇ","Kız"],[16,385,"METE","ÇALIŞLAR","Erkek"],[17,395,"YAĞMUR","ÜNAL","Kız"],[18,450,"KERİM SALİH","AKMAN","Erkek"],[19,469,"ZEHRANUR","ÜNGAN","Kız"],[20,501,"YUSUF","AKSOY","Erkek"],[21,564,"KUMSAL","ÖZALAN","Kız"],[22,637,"EBRAR ALYA","DEDE","Kız"],[23,939,"EMİR","YÜCEŞAN","Erkek"],[24,994,"ONUR","TAKMAZ","Erkek"],[25,1002,"HİRANUR","ZÜLFİ","Kız"],[26,1096,"UMUT HAKAN","BÜK","Erkek"],[27,1320,"GAMZE","ABİŞ","Kız"],[28,1882,"KÜBRA","ÖZER","Kız"]] },
-      { id:"2-f", name:"2. Sınıf / F", teacher:"YAŞAM DEMİRCİOĞLU", vice:"YAPRAK ÖZDEMİR", students:[[1,35,"MEHMET","ERCAN","Erkek"],[2,88,"FATMA BETÜL","AĞIRMAN","Kız"],[3,108,"ZEYNEP","AKKUŞ","Kız"],[4,145,"YUSUF TALHA","KARAKAŞ","Erkek"],[5,360,"RIDVAN","UBEYD","Erkek"],[6,389,"YAĞMURMARA","ÇELİK","Kız"],[7,432,"HİRANUR","HAZNEDAROĞLU","Kız"],[8,449,"GÖKÇEM","CAN","Kız"],[9,452,"LIDYA","CANCAN","Kız"],[10,455,"ZÜMRA ELİF","YANAR","Kız"],[11,494,"GÜNEŞ","KANTARCI","Kız"],[12,506,"BERRAK","YILMAZ","Kız"],[13,510,"MUSTAFA ALİ","ÖZLEŞ","Erkek"],[14,547,"MUSTAFA","EMET","Erkek"],[15,551,"MEMDUH ATA","VAROL","Erkek"],[16,563,"ATIF KAAN","ÇİNİ","Erkek"],[17,586,"ARAS","ÖMÜR","Erkek"],[18,617,"SEMİH EYMEN","BEYDİLLİ","Erkek"],[19,627,"YUDUM","DEMİRBAŞ","Kız"],[20,630,"MERİH","AYDEMİR","Erkek"],[21,633,"NURCAN","AKDEMİR","Kız"],[22,674,"SÜLEYMAN","KAYNAK","Erkek"],[23,689,"EYMEN","GÖLCÜ","Erkek"],[24,700,"DAMLA","DAVUTOĞLU","Kız"],[25,853,"ENDER ARSLAN","KALINBACAK","Erkek"],[26,933,"BERİL","DEMİRBAŞ","Kız"],[27,988,"MUHAMMET EMİN","SEN","Erkek"],[28,989,"NECATICAN","YAVUZ","Erkek"],[29,1003,"İKRANUR","GÜZEL","Kız"],[30,1205,"ÖYKÜ","SELVİ","Kız"]] },
-      { id:"2-ozel-aa", name:"2. Sınıf-Hafif Zihinsel / AA", teacher:"FİKRİYE UYSAL UÇKAN", vice:"", students:[[1,201,"UMUTCAN","GÜNER","Erkek"],[2,259,"ASYA","KARAKUŞ","Kız"],[3,956,"HAFİZE","BALOĞLU","Kız"]] },
-      { id:"3-a", name:"3. Sınıf / A", teacher:"FİKRET DEMİR", vice:"ALPER KARAÜCE", students:[[1,27,"RÜYA","KULAK","Kız"],[2,47,"HÜSEYİN PAMİR","GÜL","Erkek"],[3,50,"ESİLA","YILMAZ","Kız"],[4,53,"YEKTA MİLAT","YILDIZ","Erkek"],[5,55,"MUSACAN","KAHRAMAN","Erkek"],[6,142,"AHMET GENÇ","AKBAŞ","Erkek"],[7,152,"AHMET SELİM","KUL","Erkek"],[8,171,"MAYA","ORHAN","Kız"],[9,205,"DENİZ","SALDIRIŞ","Erkek"],[10,227,"FADİMENUR","KIRDAGEZER","Kız"],[11,235,"EMİR ALİ","TOZOĞLU","Erkek"],[12,361,"TOPRAK","AKDEMİR","Erkek"],[13,399,"NEHİR","DEMİRBAŞ","Kız"],[14,428,"SÜMEYYENUR","KIRÇOVA","Kız"],[15,439,"DERİN","TOYRAN","Kız"],[16,440,"YUSUF","ARSLAN","Erkek"],[17,462,"İKRANUR","KILIÇ","Kız"],[18,505,"ASYA","ORHAN","Kız"],[19,525,"BERAT","KAYA","Erkek"],[20,623,"MUHAMMED EYMEN","KONDAL","Erkek"],[21,662,"SUDE","BAYRAM","Kız"],[22,666,"HALİL ATA","SEVİNÇ","Erkek"],[23,677,"AYŞE","ELHAC İBRAHİM","Kız"],[24,803,"AYCAN","TAŞDÖVEN","Kız"],[25,811,"MERYEM","AĞIRBAŞ","Kız"],[26,837,"HİRANUR","UZUN","Kız"],[27,841,"NUR ELHUDE","AHMED","Kız"],[28,855,"ALİ YILMAZ","ESEN","Erkek"],[29,898,"AHMED","ATLI","Erkek"],[30,903,"ZEYNEP ECRİN","ÖZCAN","Kız"],[31,916,"YİĞİT","TOSUNOĞLU","Erkek"],[32,1755,"ATA YİĞİT","BAYSAL","Erkek"]] },
-      { id:"3-b", name:"3. Sınıf / B", teacher:"KEVSER ŞİMŞEK", vice:"ALPER KARAÜCE", students:[[1,18,"DENİZ","KASAR","Kız"],[2,21,"NUR","İBRAHİM","Kız"],[3,91,"BUĞLEM","YILMAZOĞLU","Kız"],[4,99,"CUDI","BEDEVİ","Kız"],[5,120,"ELİF","İŞGÜDEN","Kız"],[6,128,"MELEK","ÖZER","Kız"],[7,135,"BEREN","İSTANBULLU","Kız"],[8,136,"NISA NUR","EFE","Kız"],[9,155,"ALPARSLAN","YEŞİLYURT","Erkek"],[10,156,"ECRİN","BOZKURT","Kız"],[11,157,"KUTAY BÜLENT","ABİŞ","Erkek"],[12,172,"MERİÇ SALİH","ABİŞ","Erkek"],[13,181,"MESUT","ASLANATA","Erkek"],[14,292,"MEHMET ALİ","ÖZCAN","Erkek"],[15,293,"KÜBRA","GÜRSES","Kız"],[16,364,"ALİ İHSAN","KALELİ","Erkek"],[17,488,"FATİH MEHMET","ERİN","Erkek"],[18,591,"HASRET","ERDEM","Kız"],[19,650,"EYÜP ASAF","BEKTAŞ","Erkek"],[20,652,"DERİN","KOYUN","Kız"],[21,663,"ELİF NAZ","KARAKAŞ","Kız"],[22,668,"MİRAÇ","ÇELİK","Erkek"],[23,694,"HAZAL","ÖZTÜRK","Kız"],[24,756,"EYMEN","KAYA","Erkek"],[25,759,"AZMİ","SEN","Erkek"],[26,776,"AHMET BUĞRA","DEMİR","Erkek"],[27,791,"ASEL","DEMİRBİLEK","Kız"],[28,804,"BERRA","AVCİ","Kız"],[29,810,"ESİLA","EROĞLU","Kız"],[30,813,"İKRA","DEMİRTAŞ","Kız"],[31,818,"MERT","GUNÇE","Erkek"],[32,821,"ALPEREN","AĞIRMAN","Erkek"],[33,926,"YUSUF","İBRAHİM","Erkek"],[34,949,"RÜZGAR","BİLİR","Erkek"],[35,1354,"DUYGU NEFES","GÜNGÖR","Kız"]] },
-      { id:"3-c", name:"3. Sınıf / C", teacher:"AYŞEGÜL KASAR", vice:"ALPER KARAÜCE", students:[[1,8,"ILGIN","EROL","Kız"],[2,14,"AZRA","KENİR","Kız"],[3,28,"MEHMET ARAS","ŞAHİN","Erkek"],[4,62,"TOPRAK EFE","YÜRÜK","Erkek"],[5,153,"ADNAN AYAZ","KUMCU","Erkek"],[6,218,"YUSUF","BEDEVİ","Erkek"],[7,224,"HİRANUR","AKPINAR","Kız"],[8,234,"GÖKÇE","DÜZMEN","Kız"],[9,236,"SAMİ","ANIK","Erkek"],[10,247,"UMAY","ÖZDEMİR","Kız"],[11,261,"DORUK","ÇİNİ","Erkek"],[12,419,"FEYZA YÜSRA","KILBAŞ","Kız"],[13,555,"NAME","ÖZIŞIK","Kız"],[14,620,"ZEYNEP","KEKLİK","Kız"],[15,648,"EGEMEN","GÖRMEK","Erkek"],[16,653,"POLAT","DEMİRBAŞ","Erkek"],[17,688,"ECE","TOROS","Kız"],[18,697,"ZÜMRA","KARA","Kız"],[19,701,"CAN","POLAT","Erkek"],[20,711,"EYMEN","BAŞ","Erkek"],[21,825,"BESTE","SARICA","Kız"],[22,891,"GÖRKEM","KARAPINAR","Erkek"],[23,907,"ALPEREN","TÜRK","Erkek"],[24,908,"NIDAL","HALLAK","Erkek"],[25,920,"HAZAL","ŞAHİN","Kız"],[26,930,"AREL ERDEM","AYKURT","Erkek"],[27,943,"MEYS","EL DERVİŞ","Kız"],[28,955,"FATMA DERİN","İSTANBULLIOĞLU","Kız"],[29,1751,"ELİF RAVZA","AYDIN","Kız"],[30,1752,"MUHAMMED YAĞIZ","KAYA","Erkek"],[31,1753,"ISA","KARAAĞAÇ","Erkek"],[32,1754,"BUĞLEM NURİYE","VEZİ","Kız"]] },
-      { id:"3-d", name:"3. Sınıf / D", teacher:"SİNEM DEMİR TEK", vice:"ALPER KARAÜCE", students:[[1,11,"EFSA NUR","ÇİFTCİ","Kız"],[2,41,"YAĞMUR LİNA","AKALAN","Kız"],[3,44,"ALİ TUĞRA","DEMİR","Erkek"],[4,61,"DURU","GENÇ","Kız"],[5,72,"HATİCE HİRA","İLKAY","Kız"],[6,100,"EGE","ÇİNAR","Erkek"],[7,116,"HAMZA DORUK","DEMİR","Erkek"],[8,169,"BADE","HANSU","Kız"],[9,188,"BERİVAN NEHİR","KOTAN","Kız"],[10,220,"ÖYKÜ","ÖLMEZ","Kız"],[11,223,"MİRAY DURU","BALOĞLU","Kız"],[12,229,"EBRU","ÖNAL","Kız"],[13,231,"EMİR FATİH","ÖRS","Erkek"],[14,263,"EMİR ASAF","KIZILTAŞ","Erkek"],[15,268,"İLKER","YAĞIZ","Erkek"],[16,269,"YİĞİT KAYRA","ÖNCÜ","Erkek"],[17,314,"CANAN","NERGİZ","Kız"],[18,374,"MILA","KASAP","Kız"],[19,412,"DERİN","TAŞDEMİR","Kız"],[20,457,"HİRANUR","KÖSE","Kız"],[21,485,"ENGİN CAN","GÖLCÜ","Erkek"],[22,495,"FURKAN","AĞYÜREK","Erkek"],[23,569,"EYMEN","KAYAOĞLU","Erkek"],[24,616,"ELİF ADA","SEVİK","Kız"],[25,676,"DORUK","EDİS","Erkek"],[26,703,"ÖMER ASAF","ÖNCÜ","Erkek"],[27,785,"OSMAN","YİĞİT","Erkek"],[28,812,"KAMURAN AYAZ","KANTARCI","Erkek"],[29,947,"REHEF","EL ALİ","Kız"],[30,952,"AMMAR","SEBBEK","Erkek"],[31,958,"MEDİNE DURU","KARA","Kız"],[32,971,"MEHMET EMİR","BAHÇE","Erkek"]] },
-      { id:"3-e", name:"3. Sınıf / E", teacher:"BUKET ATALAY", vice:"ALPER KARAÜCE", students:[[1,131,"BARAA","İBRAHİM","Kız"],[2,163,"DAMLA","UÇAR","Kız"],[3,190,"BİLAL","GEDİKLİ","Erkek"],[4,194,"MELEK","TAŞ","Kız"],[5,204,"ABDULKAFİ","EL ÖMER","Erkek"],[6,225,"YİĞİT HAMZA","CENGİZ","Erkek"],[7,302,"UMUT İSA","KILIÇ","Erkek"],[8,305,"YAĞIZ İSMET","KILIÇ","Erkek"],[9,362,"ATES","UÇUK","Erkek"],[10,371,"HİRA","ÇELİK","Kız"],[11,387,"MUHAMMED ENES","TUNCER","Erkek"],[12,425,"SALİH ERDEM","YAZAR","Erkek"],[13,558,"ÖMER ASAF","ERHAN","Erkek"],[14,614,"MELİN","PEKİN","Kız"],[15,671,"MUHAMMED EMİR","KOÇAK","Erkek"],[16,699,"MEHMET ALİ","KOTAN","Erkek"],[17,771,"KAAN","ALĞAN","Erkek"],[18,775,"BADE","YİĞİT","Kız"],[19,779,"ZÜLEYHA","ŞAHİN","Kız"],[20,782,"AHMETHAN","SARIASLAN","Erkek"],[21,792,"İKRANUR","KORKMAZ","Kız"],[22,794,"BEYZA","EMET","Kız"],[23,807,"MELİKE","İLHAN","Kız"],[24,817,"SIRAÇ","DURAN","Erkek"],[25,827,"MEHMET KAĞAN","KAÇAR","Erkek"],[26,828,"ELİF YAREN","KARTAL","Kız"],[27,839,"DEFNE ELİF","ISIK","Kız"],[28,912,"HAYRUNNİSA","CECEN","Kız"],[29,919,"DERİN","AKBULUT","Kız"],[30,951,"ELİF NAZ","BİLEN","Kız"],[31,966,"YUSUF AYAZ","GÖRMEK","Erkek"],[32,972,"YASEMİN","KILBAŞ","Kız"],[33,973,"YUSUF","CEYLAN","Erkek"]] },
-      { id:"3-f", name:"3. Sınıf / F", teacher:"EZGİ ASENA YILDIRIM", vice:"ALPER KARAÜCE", students:[[1,12,"ZÜLAL","SÖZBİLİR","Kız"],[2,52,"İKRANUR","AYDENİZ","Kız"],[3,68,"AYAZ","YANAR","Erkek"],[4,76,"AFRA NAS","YILDIZ","Kız"],[5,110,"AHMET ASAF","KOCA","Erkek"],[6,130,"EBRAR DİLEK","KASAPLAR","Kız"],[7,281,"İNCİ","KÖSE","Kız"],[8,336,"ESİLA","Öz","Kız"],[9,365,"HAFİZE","YEŞİLYURT","Kız"],[10,373,"AHSEN","DEMİRBAŞ","Kız"],[11,380,"MİR METE","YANAR","Erkek"],[12,424,"REYYAN","AKA","Kız"],[13,443,"YİĞİT ARAS","GÜLÇİMEN","Erkek"],[14,583,"ZEYNEP","ÇAMUR","Kız"],[15,588,"ESLEM","GERGİN","Kız"],[16,608,"BAŞAK","EREN","Kız"],[17,644,"HALİT MİRAÇ","ARAS","Erkek"],[18,651,"HAMZA TURAN","ÜLBEĞİ","Erkek"],[19,692,"EMİR","ÖZTÜRK","Erkek"],[20,708,"HACER","UHEYBİ","Kız"],[21,750,"HAFSANUR","SERTEL","Kız"],[22,773,"ELA","GÜLER","Kız"],[23,793,"EZGİ","YAZIK","Kız"],[24,887,"NIDAL","AL ELIWI","Erkek"],[25,905,"İNCİ SU","BÜTÜNER","Kız"],[26,1322,"MUHAMMED","ŞIHADİ","Erkek"]] },
-      { id:"3-ozel-aa", name:"3. Sınıf-Orta-Ağır Zihinsel / AA", teacher:"Hatice Turan Dinç", vice:"", students:[[1,454,"YİĞİT","EMEKDER","Erkek"],[2,921,"İBRAHİM","ELHAC İBRAHİM","Erkek"]] },
-      { id:"4-a", name:"4. Sınıf / A", teacher:"GÖKHAN SÜSLÜ", vice:"YAPRAK ÖZDEMİR", students:[[1,34,"ARAS ALİ","SUBAŞI","Erkek"],[2,69,"MERİH","GÜLMEDİ","Erkek"],[3,103,"UBAY","ELSEMU","Erkek"],[4,117,"ABDULLATİF","DERVİŞ","Erkek"],[5,154,"BERK POYRAZ","GÜÇLİ","Erkek"],[6,158,"SERHAT","TOLA","Erkek"],[7,184,"İKRA","YILDIZ","Kız"],[8,213,"BENGISU","PEPE","Kız"],[9,228,"SURA","VARSAK","Kız"],[10,312,"RABIA","BÜSLÜKKARA","Kız"],[11,348,"MUHAMMED ALİ","GÜNDUK","Erkek"],[12,430,"ELİF SU","UYSAL","Kız"],[13,431,"BADE","ÖZIŞIK","Kız"],[14,576,"MUSTAFA","ÖZASLAN","Erkek"],[15,636,"HİRA","YILMAZ","Kız"],[16,649,"ADA","ÇELİK","Kız"],[17,656,"GENCO","FAAL","Erkek"],[18,659,"İKLİMYA","GÜVEN","Kız"],[19,660,"ADA","AKKUŞ","Kız"],[20,669,"NAZ","KOZAK","Kız"],[21,715,"SUAT","ÖZKIRAN","Erkek"],[22,732,"ESİLA","DAĞ","Kız"],[23,741,"MEHMET","TOSUNOĞLU","Erkek"],[24,754,"ERTUĞRUL","MERİÇ","Erkek"],[25,816,"BURAK UBEYDULLAH","MERMİ","Erkek"],[26,957,"DAVUT KESER","KOTAN","Erkek"],[27,1052,"DENİZ","AKDEMİR","Erkek"],[28,1500,"DEFNE SU","KIR","Kız"],[29,1556,"HÜSEYİN","ŞENKAL","Erkek"]] },
-      { id:"4-b", name:"4. Sınıf / B", teacher:"ZEYNEP BİLGEN", vice:"YAPRAK ÖZDEMİR", students:[[1,151,"YILDIZ","KURUN","Kız"],[2,182,"MİRAY SEVİM","GÖZTEPE","Kız"],[3,186,"ELİF NAZ","BOZKURT","Kız"],[4,192,"ENES","BUDAK","Erkek"],[5,230,"MUHAMMED FURKAN","YABALAK","Erkek"],[6,300,"İSA","AYDOĞAN","Erkek"],[7,303,"REMZİ","AYDOĞAN","Erkek"],[8,330,"SEMİHA GÜL","TURAN","Kız"],[9,340,"GADİR","DABOL","Kız"],[10,369,"DERYA","KARĞAOĞLU","Kız"],[11,388,"ALYA NUR","BAL","Kız"],[12,451,"YİĞİT","ÖNAL","Erkek"],[13,467,"EBRAR NUR","ÇİÇEK","Kız"],[14,489,"EYMEN","AKÇELEBİ","Erkek"],[15,511,"AYŞE","DERVİŞ","Kız"],[16,573,"BARAN","KILIÇ","Erkek"],[17,598,"SUDE NAZ","ESER","Kız"],[18,629,"DENİZ","KARĞAOĞLU","Kız"],[19,645,"HİRANUR","KORKMAZ","Kız"],[20,657,"HÜSNA ELİF","KARAKOYUN","Kız"],[21,693,"FURKAN","ANLI","Erkek"],[22,713,"HARUN","ŞAHİN","Erkek"],[23,724,"EYLÜL","DİKMEN","Kız"],[24,730,"KUZEY","ALDEMİR","Erkek"],[25,742,"BEREN","AKBULUT","Kız"],[26,757,"AHMED","SALUK","Erkek"],[27,915,"ZEYNEP","ÇALIŞKAN","Kız"],[28,960,"MUHAMMED SAID","ALEZZO","Erkek"],[29,1050,"ALİ AYAZ","KAZAN","Erkek"],[30,1551,"CEYDA","FOÇADAN","Kız"],[31,1552,"AYŞE","SALBAŞ","Kız"],[32,1553,"HAMZA EYMEN","ERHAN","Erkek"]] },
-      { id:"4-c", name:"4. Sınıf / C", teacher:"BÜLENT IŞIK", vice:"YAPRAK ÖZDEMİR", students:[[1,106,"SEYFULLAH EROL","AKBAY","Erkek"],[2,175,"TUANA","ŞİRİN","Kız"],[3,210,"HALA","EL ÖMER","Kız"],[4,265,"NERMİN","MUHAMMED","Kız"],[5,329,"ELA MELEK","DAŞKIN","Kız"],[6,352,"MEHMET ENES","YILDIRIM","Erkek"],[7,376,"EGEMEN","ER","Erkek"],[8,422,"AYŞEGÜL","EKMEN","Kız"],[9,530,"NİSANUR","KESER","Kız"],[10,575,"TALHA","ERDOĞAN","Erkek"],[11,584,"NUR ASYA","BAKIRCİ","Kız"],[12,596,"AYSİMA","GASİ","Kız"],[13,600,"BİLAL EMRE","ÜNAL","Erkek"],[14,647,"AYBARS","SEVCAN","Erkek"],[15,655,"ATA","MEŞEÇAM","Erkek"],[16,687,"ASYA","GEMİCİ","Kız"],[17,704,"ELİF","KOÇ","Kız"],[18,706,"BİLAL","TAKMAZ","Erkek"],[19,712,"ELİF","TEKÖZ","Kız"],[20,717,"ASEL","KİBAR","Kız"],[21,722,"ÇAĞATAY","YILMAZ","Erkek"],[22,748,"DEVRİM ŞAFAK","SELÇİN","Erkek"],[23,755,"GÖKTÜRK","MERİÇ","Erkek"],[24,777,"AHMET AYDIN","BULUT","Erkek"],[25,799,"UMUT EYMEN","HAN","Erkek"],[26,808,"NAVİN AYÇA","ERTAS","Kız"],[27,883,"EYMEN ASAF","DAĞ","Erkek"],[28,959,"HUDE","ALEZZO","Kız"],[29,969,"MUHAMMED TAHA ADAR","PÜSKÜLLÜ","Erkek"],[30,1635,"EGEMEN","CEYHAN","Erkek"],[31,1651,"RABIA BETÜL","ARAS","Kız"]] },
-      { id:"4-d", name:"4. Sınıf / D", teacher:"BURCU SELÇİN", vice:"YAPRAK ÖZDEMİR", students:[[1,43,"MEMDUHA NEHİR","KÖKSALAN","Kız"],[2,60,"RAVZA NUR","TOLA","Kız"],[3,147,"BARBAROS ALİ","ÇAKIR","Erkek"],[4,150,"BELİNAY","KARABACAK","Kız"],[5,173,"MUHAMMED TAYYİP","YILDIRIM","Erkek"],[6,187,"AYŞEGÜL","ÖZCAN","Kız"],[7,189,"EGEMEN","ALTUNDAĞ","Erkek"],[8,253,"TALHA","SESSİZ","Erkek"],[9,278,"AYAZ","AKAY","Erkek"],[10,324,"YÜSRA NUR","GÜLER","Kız"],[11,344,"RÜYA DEFNE","KAHYA","Kız"],[12,356,"MEHMET","DİRLİK","Erkek"],[13,378,"UMUT DEVRİM","ÖZDEMİR","Erkek"],[14,433,"ÖZNUR","DUMAN","Kız"],[15,436,"EBRAR","POLAT","Kız"],[16,542,"MUHAMMED","ALİ","Erkek"],[17,631,"ALİ","CARAD","Erkek"],[18,641,"MIRAC","KÖLE","Erkek"],[19,642,"SUDE","ÖZTÜRK","Kız"],[20,705,"HAZAL","BOYACI","Kız"],[21,720,"SONGÜL ESMA","AĞBULUT","Kız"],[22,760,"YAVUZ SELİM","GÜNEŞ","Erkek"],[23,876,"EGEMEN","TAN","Erkek"],[24,900,"İNCİ MİNA","KAYA","Kız"],[25,911,"GÖZDENUR","POLAT","Kız"],[26,1051,"AZİZ MUHARREM","ATİLA","Erkek"],[27,1053,"MUHAMMED","EROĞLU","Erkek"],[28,1350,"MUSTAFA EVREN","ÖZDEMİR","Erkek"],[29,1600,"MELİSA","ÇANKAYA","Kız"],[30,1601,"HAVVA BEREN","ATAK","Kız"]] },
-      { id:"4-e", name:"4. Sınıf / E", teacher:"Şeyma Nur Durmuş", vice:"YAPRAK ÖZDEMİR", students:[[1,70,"NUR","MUHAMMED","Kız"],[2,95,"ALA","CARAD","Erkek"],[3,109,"ECREN CENNET","EROĞLU","Kız"],[4,134,"HAZAL","ERKMEN","Kız"],[5,214,"GÜRCAN","ÖLÇER","Kız"],[6,222,"KENAN YİĞİT","İNANÇ","Erkek"],[7,308,"ZEYNEP","ACAR","Kız"],[8,343,"NURAL YAPRAK","CİRİT","Kız"],[9,372,"FATMA NUR","BÜSLÜKKARA","Kız"],[10,393,"POLAT","BUDAK","Erkek"],[11,398,"KÜBRA","YÜCESAN","Kız"],[12,413,"DOĞA NAZAN","ÖZLEŞ","Kız"],[13,464,"ALİ","BOYACI","Erkek"],[14,535,"ZEYNEP ŞURA","ALKIŞ","Kız"],[15,567,"ERTUĞRUL","KARAKAYA","Erkek"],[16,580,"KERİM","KARALI","Erkek"],[17,607,"AYŞE","ALAN","Kız"],[18,618,"ELİF SU","YILDIZAY","Kız"],[19,643,"İREM","GÖREN","Kız"],[20,690,"RAFİF","EL ALİ","Kız"],[21,707,"ÖZGÜR DENİZ","KAYA","Erkek"],[22,714,"AYŞE HAFSA","ATASEVEN","Kız"],[23,725,"ELİF","GÜVENDİK","Kız"],[24,753,"AFRA MELEK","MERİÇ","Kız"],[25,857,"ECRİN SU","KARADEMİR","Kız"],[26,858,"UMUTCAN","AKDEMİR","Erkek"],[27,1054,"ÖMER BERKAN","YILDIZ","Erkek"],[28,1656,"EMİNE","ABDULKADER ABLAK","Kız"],[29,1701,"AYŞEGÜL","ÇULHA","Kız"]] },
-      { id:"4-f", name:"4. Sınıf / F", teacher:"SELÇUK TOPCUOĞLU", vice:"YAPRAK ÖZDEMİR", students:[[1,26,"İLDENİZ","KARADAĞ","Kız"],[2,74,"FATİH KAĞAN","ŞENCAN","Erkek"],[3,232,"ÖMER HALİS","MUSUL","Erkek"],[4,240,"SELEN","ÜSTÜNÇAĞ","Kız"],[5,272,"EBRAR","KOÇOĞLU","Kız"],[6,327,"FATİH EYMEN","SEVİK","Erkek"],[7,366,"RAMAZAN EFE","KUZU","Erkek"],[8,437,"ZEYNEP SARE","ÇALIKUŞ","Kız"],[9,446,"BADE","ESER","Kız"],[10,554,"BEDİRHAN","HALİLOĞLU","Erkek"],[11,658,"ERAY","ÖZEN","Erkek"],[12,683,"RUE","KENCU","Kız"],[13,685,"DAVUT ERDEM","DEMİR","Erkek"],[14,686,"HENA","YİLMAZ","Kız"],[15,718,"HALİS","DEMİRBAŞ","Erkek"],[16,747,"DENİZ","TİRYAKİ","Kız"],[17,762,"İNCİ","AYDIN","Kız"],[18,766,"ERTUĞRUL","ÇAKICI","Erkek"],[19,830,"ELİF","ELMACI","Kız"],[20,866,"MAİDE KÜBRA","YALÇIN","Kız"],[21,880,"EROL TUNA","SERT","Erkek"],[22,917,"EMİR ALAY","SARİ","Erkek"],[23,1250,"ESMA SULTAN","CEBESOY","Kız"],[24,1554,"POYRAZ","DEMİRBAŞ","Erkek"],[25,1650,"DURU ELİS","CİCİK","Kız"],[26,1700,"GÜLŞEN","GÜNDOĞDU","Kız"]] },
-      { id:"4-hafif-a", name:"4. Sınıf-Hafif Zihinsel / A", teacher:"Zeynep Turan", vice:"", students:[[1,57,"SAMET BERAT","KAPLAN","Erkek"]] },
-      { id:"4-orta-a", name:"4. Sınıf-Orta-Ağır Zihinsel / A", teacher:"Rümeysa Güler", vice:"", students:[[1,77,"FATMA","KILAN","Kız"]] },
-      { id:"4-otiz-a", name:"4. Sınıf-Otistik Hafif / A", teacher:"Ebru Akpınar Cengiz", vice:"", students:[[1,5,"ASRIN KEREM","KAYAOĞLU","Erkek"],[2,170,"ERTUĞRUL","CEYLAN","Erkek"]] }
-    ];
-
-    let kvkkState = {};
-    try {
-      kvkkState = JSON.parse(localStorage.getItem("kvkk_izin_yok") || "{}");
-    } catch (e) { kvkkState = {}; }
-
-    let selectedPrintClasses = new Set();
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
-    }
-
-    function initUI() {
-      const sel = document.getElementById("classSelect");
-      sel.innerHTML = CLASSES.map(c => `<option value="${c.id}">${c.name} (${c.students.length} Öğr.)</option>`).join("");
-      document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
-      renderStudentTable();
-      renderPrintGrid();
-      renderPrintPreview();
-    }
-
-    function switchTab(tab) {
-      document.getElementById("tabList").classList.toggle("active", tab === "list");
-      document.getElementById("tabPrint").classList.toggle("active", tab === "print");
-      document.getElementById("viewList").classList.toggle("hidden", tab !== "list");
-      document.getElementById("viewPrint").classList.toggle("hidden", tab !== "print");
-      if (tab === "print") {
-        renderPrintGrid();
-        renderPrintPreview();
-      }
-    }
-
-    function makeKey(clsId, no) {
-      return `${clsId}_${no}`;
-    }
-
-    function toggleStudent(clsId, no) {
-      const k = makeKey(clsId, no);
-      if (kvkkState[k]) {
-        delete kvkkState[k];
-      } else {
-        kvkkState[k] = true;
-      }
-      localStorage.setItem("kvkk_izin_yok", JSON.stringify(kvkkState));
-      if (window.fbSaveKVKK) window.fbSaveKVKK(kvkkState);
-      renderStudentTable();
-      showToast("Kaydedildi");
-    }
-
-    function renderStudentTable() {
-      const clsId = document.getElementById("classSelect").value;
-      const q = (document.getElementById("searchInput").value || "").trim().toLocaleLowerCase("tr");
-      const scope = document.getElementById("searchScope").value;
-      const cls = CLASSES.find(c => c.id === clsId);
-      const tbody = document.getElementById("studentTbody");
-
-      let rows = [];
-      if (scope === "all" && q) {
-        CLASSES.forEach(c => {
-          c.students.forEach(s => {
-            const hay = `${s[1]} ${s[2]} ${s[3]} ${c.name}`.toLocaleLowerCase("tr");
-            if (hay.includes(q)) rows.push({ cls: c, s });
-          });
+        // Yapılandırılmış Veri Dizisi
+        const SCHOOL_CLASSES = RAW_DATA.map((cls, classIdx) => {
+            const parsedStudents = cls.students.split(';').map(item => {
+                const parts = item.trim().split(',');
+                return {
+                    id: `${cls.name}__${parts[1]}`, // Benzersiz anahtar (Sınıf + Öğrenci No)
+                    sNo: parseInt(parts[0], 10),
+                    ogrenciNo: parts[1],
+                    ad: parts[2],
+                    soyad: parts[3],
+                    cinsiyet: parts[4]
+                };
+            });
+            return {
+                id: classIdx,
+                name: cls.name,
+                teacher: cls.teacher,
+                vp: cls.vp,
+                grade: cls.grade,
+                students: parsedStudents
+            };
         });
-        document.getElementById("classMeta").innerHTML = `<span><b>Arama Sonucu:</b> ${rows.length} öğrenci bulundu</span><span><b>Toplam KVKK İşaretli:</b> ${Object.keys(kvkkState).length}</span>`;
-      } else {
-        cls.students.forEach(s => {
-          const hay = `${s[1]} ${s[2]} ${s[3]}`.toLocaleLowerCase("tr");
-          if (!q || hay.includes(q)) rows.push({ cls, s });
-        });
-        const markedCount = cls.students.filter(s => kvkkState[makeKey(cls.id, s[1])]).length;
-        document.getElementById("classMeta").innerHTML =
-          `<span><b>Sınıf Öğretmeni:</b> ${cls.teacher} ${cls.vice ? " | <b>Md. Yrd:</b> " + cls.vice : ""}</span>` +
-          `<span><b>Sınıfta İzin Yok:</b> ${markedCount} / ${cls.students.length} | <b>Okul Toplam:</b> ${Object.keys(kvkkState).length}</span>`;
-      }
 
-      tbody.innerHTML = rows.map(({ cls: c, s }) => {
-        const key = makeKey(c.id, s[1]);
-        const checked = !!kvkkState[key];
-        const clsTag = scope === "all" && q ? ` <small style="color:#64748b;">(${c.name})</small>` : "";
-        return `
-          <tr class="${checked ? "kvkk-yes" : ""}">
-            <td>${s[0]}</td>
-            <td>${s[1]}</td>
-            <td><b>${s[2]}</b>${clsTag}</td>
-            <td>${s[3]}</td>
-            <td>${s[4]}</td>
-            <td class="check-cell">
-              <label class="kvkk-toggle">
-                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleStudent('${c.id}', ${s[1]})" />
-                ${checked ? "İzin Yok" : "İşaretle"}
-              </label>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
+        // --- 2. DURUM VE LOCALSTORAGE + FIREBASE YÖNETİMİ ---
+        const STORAGE_KEY = 'mci_kvkk_foto_izni_yok_v1';
+        let kvkkSelections = new Set();
+        let selectedPrintClasses = new Set();
 
-    function selectPrintClasses(mode) {
-      selectedPrintClasses.clear();
-      if (mode === "all") {
-        CLASSES.forEach(c => selectedPrintClasses.add(c.id));
-      } else if (mode === "withData") {
-        CLASSES.forEach(c => {
-          if (c.students.some(s => kvkkState[makeKey(c.id, s[1])])) {
-            selectedPrintClasses.add(c.id);
-          }
-        });
-      }
-      renderPrintGrid();
-      renderPrintPreview();
-    }
-
-    function togglePrintClass(clsId) {
-      if (selectedPrintClasses.has(clsId)) selectedPrintClasses.delete(clsId);
-      else selectedPrintClasses.add(clsId);
-      renderPrintPreview();
-    }
-
-    function renderPrintGrid() {
-      const grid = document.getElementById("printClassesGrid");
-      grid.innerHTML = CLASSES.map(c => {
-        const count = c.students.filter(s => kvkkState[makeKey(c.id, s[1])]).length;
-        const checked = selectedPrintClasses.has(c.id);
-        return `
-          <label class="cls-chip ${count > 0 ? "has-data" : ""}">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePrintClass('${c.id}')" />
-            <span>${c.name}</span>
-            ${count > 0 ? `<span class="badge">${count}</span>` : ""}
-          </label>
-        `;
-      }).join("");
-    }
-
-    function renderPrintPreview() {
-      const container = document.getElementById("printContent");
-      const chosen = CLASSES.filter(c => selectedPrintClasses.has(c.id));
-      if (!chosen.length) {
-        container.innerHTML = `<p style="text-align:center; color:#64748b; padding:24px;">Yazdırmak için yukarıdan sınıf seçin veya <b>"Sadece İşaretli Sınıflar"</b> butonuna tıklayın.</p>`;
-        return;
-      }
-
-      let html = "";
-      chosen.forEach(c => {
-        const marked = c.students.filter(s => kvkkState[makeKey(c.id, s[1])]);
-        html += `<div class="print-class-block">
-          <div class="print-class-title">
-            <span>${c.name} — Öğretmen: ${c.teacher}</span>
-            <span>${marked.length} Öğrenci</span>
-          </div>`;
-        if (!marked.length) {
-          html += `<p style="font-size:0.85rem; color:#64748b; padding:6px 10px;">Bu sınıfta fotoğraf izni olmayan öğrenci işaretlenmemiştir.</p>`;
-        } else {
-          html += `<table>
-            <thead>
-              <tr>
-                <th style="width:50px;">S.No</th>
-                <th style="width:90px;">Öğr. No</th>
-                <th>Adı</th>
-                <th>Soyadı</th>
-                <th style="width:85px;">Cinsiyet</th>
-                <th style="width:140px;">Durum</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${marked.map((s, idx) => `
-                <tr>
-                  <td>${idx + 1}</td>
-                  <td>${s[1]}</td>
-                  <td>${s[2]}</td>
-                  <td>${s[3]}</td>
-                  <td>${s[4]}</td>
-                  <td><b>Fotoğraf İzni Yok</b></td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        function loadSelections() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const arr = JSON.parse(saved);
+                    if (Array.isArray(arr)) {
+                        kvkkSelections = new Set(arr);
+                    }
+                }
+            } catch (e) {
+                console.error("Kayıt okuma hatası:", e);
+            }
         }
-        html += `</div>`;
-      });
-      container.innerHTML = html;
-    }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(kvkkState, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `kvkk_yedek_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    }
+        function saveSelections() {
+            const arr = Array.from(kvkkSelections);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+            } catch (e) {
+                console.error("Kayıt yazma hatası:", e);
+            }
+            if (typeof window.fbSaveKVKK === 'function') {
+                window.fbSaveKVKK(arr);
+            }
+        }
 
-    function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (typeof parsed === "object" && parsed !== null) {
-            kvkkState = parsed;
-            localStorage.setItem("kvkk_izin_yok", JSON.stringify(kvkkState));
-            if (window.fbSaveKVKK) window.fbSaveKVKK(kvkkState);
+        // Firebase'den anlık veri geldiğinde arayüzü güncelle
+        window.onKVKKDataSync = function(arr) {
+            const list = Array.isArray(arr) ? arr : (arr && typeof arr === 'object' ? Object.values(arr) : []);
+            kvkkSelections = new Set(list);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
             renderStudentTable();
-            renderPrintGrid();
+            updateGlobalCounters();
+            renderPrintClassCheckboxes();
             renderPrintPreview();
-            showToast("Yedek yüklendi ve eşitlendi");
-          }
-        } catch (err) {
-          alert("Geçersiz JSON dosyası.");
+        };
+
+        // Toast Bildirimi
+        let toastTimer = null;
+        function showToast(msg = "Kaydedildi") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            }, 1800);
         }
-      };
-      reader.readAsText(file);
-    }
 
-    window.onKVKKDataSync = (val) => {
-      kvkkState = val || {};
-      localStorage.setItem("kvkk_izin_yok", JSON.stringify(kvkkState));
-      renderStudentTable();
-      renderPrintGrid();
-      renderPrintPreview();
-    };
+        // --- 3. BAŞLATMA VE ARAYÜZ DOLDURMA ---
+        function initApp() {
+            loadSelections();
 
-    window.addEventListener("DOMContentLoaded", initUI);
-  </script>
+            // Toplam öğrenci sayısı
+            const totalStudents = SCHOOL_CLASSES.reduce((sum, c) => sum + c.students.length, 0);
+            document.getElementById('stat-total-classes').textContent = SCHOOL_CLASSES.length;
+            document.getElementById('stat-total-students').textContent = totalStudents;
 
-  <!-- FIREBASE REALTIME DATABASE -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+            // Sınıf seçme dropdown'ını doldur
+            const select = document.getElementById('class-select');
+            select.innerHTML = SCHOOL_CLASSES.map(c =>
+                `<option value="${c.id}">${c.name} (${c.students.length} öğrenci)</option>`
+            ).join('');
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBImMWwBWSVxN5DCRZ2PofEtSH1ko_Rzok",
-      authDomain: "kvkk-38346.firebaseapp.com",
-      databaseURL: "https://kvkk-38346-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "kvkk-38346",
-      storageBucket: "kvkk-38346.firebasestorage.app",
-      messagingSenderId: "876692064878",
-      appId: "1:876692064878:web:6a5d3197dc273c3809f47f"
-    };
+            // Başlangıçta yazdırma sekmesinde kayıtlı olan tüm sınıfları seçili yap (yoksa tümünü)
+            SCHOOL_CLASSES.forEach(c => {
+                if (c.students.some(s => kvkkSelections.has(s.id))) {
+                    selectedPrintClasses.add(c.id);
+                }
+            });
 
-    const dot = document.getElementById("syncDot");
-    const txt = document.getElementById("syncText");
+            renderStudentTable();
+            updateGlobalCounters();
+            renderPrintClassCheckboxes();
+            renderPrintPreview();
+        }
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getDatabase(app);
-      const kvkkRef = ref(db, "kvkk_izin_yok");
+        function switchTab(tab) {
+            const listView = document.getElementById('view-list');
+            const printView = document.getElementById('view-print');
+            const listBtn = document.getElementById('tab-list-btn');
+            const printBtn = document.getElementById('tab-print-btn');
 
-      window.fbSaveKVKK = async (dataObj) => {
+            if (tab === 'list') {
+                listView.classList.remove('hidden');
+                printView.classList.add('hidden');
+                listBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow";
+                printBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700";
+                renderStudentTable();
+            } else {
+                listView.classList.add('hidden');
+                printView.classList.remove('hidden');
+                printBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow";
+                listBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700";
+                renderPrintClassCheckboxes();
+                renderPrintPreview();
+            }
+        }
+
+        function onClassChange() {
+            document.getElementById('global-search-toggle').checked = false;
+            renderStudentTable();
+        }
+
+        // KVKK Onay Kutusu Tıklama
+        function toggleKVKK(studentId, checkboxEl) {
+            if (checkboxEl.checked) {
+                kvkkSelections.add(studentId);
+                showToast("Kaydedildi: Fotoğraf izni yok");
+            } else {
+                kvkkSelections.delete(studentId);
+                showToast("Kaydedildi: Seçim kaldırıldı");
+            }
+            saveSelections();
+            updateGlobalCounters();
+
+            // İlgili satırın rengini anında güncelle
+            const row = checkboxEl.closest('tr');
+            if (row) {
+                if (checkboxEl.checked) {
+                    row.classList.add('bg-rose-50/90', 'hover:bg-rose-100/80');
+                    row.classList.remove('hover:bg-slate-50');
+                } else {
+                    row.classList.remove('bg-rose-50/90', 'hover:bg-rose-100/80');
+                    row.classList.add('hover:bg-slate-50');
+                }
+            }
+        }
+
+        function updateGlobalCounters() {
+            document.getElementById('stat-total-kvkk').textContent = kvkkSelections.size;
+            const currentClassId = parseInt(document.getElementById('class-select').value, 10) || 0;
+            const currentClass = SCHOOL_CLASSES[currentClassId];
+            if (currentClass) {
+                const countInClass = currentClass.students.filter(s => kvkkSelections.has(s.id)).length;
+                document.getElementById('stat-class-kvkk').textContent = countInClass;
+            }
+        }
+
+        // --- 4. ÖĞRENCİ TABLOSU OLUŞTURMA ---
+        function renderStudentTable() {
+            const classId = parseInt(document.getElementById('class-select').value, 10) || 0;
+            const currentClass = SCHOOL_CLASSES[classId];
+            const searchQuery = document.getElementById('search-input').value.trim().toLocaleLowerCase('tr-TR');
+            const isGlobalSearch = document.getElementById('global-search-toggle').checked && searchQuery.length > 0;
+
+            const classHeaderCol = document.getElementById('col-class-header');
+            const tbody = document.getElementById('student-table-body');
+            const emptyState = document.getElementById('empty-table-state');
+
+            let listToRender = [];
+
+            if (isGlobalSearch) {
+                classHeaderCol.classList.remove('hidden');
+                document.getElementById('current-class-title').textContent = "Tüm Okulda Arama Sonuçları";
+                document.getElementById('current-class-teacher').innerHTML = `<strong>Aranan:</strong> "${searchQuery}"`;
+                document.getElementById('current-class-vp').innerHTML = "";
+                SCHOOL_CLASSES.forEach(c => {
+                    c.students.forEach(s => {
+                        const fullText = `${s.ogrenciNo} ${s.ad} ${s.soyad} ${c.name}`.toLocaleLowerCase('tr-TR');
+                        if (fullText.includes(searchQuery)) {
+                            listToRender.push({ ...s, className: c.name });
+                        }
+                    });
+                });
+            } else {
+                classHeaderCol.classList.add('hidden');
+                document.getElementById('current-class-title').textContent = `${currentClass.name} Sınıf Listesi`;
+                document.getElementById('current-class-teacher').innerHTML = `<strong>Sınıf Öğretmeni:</strong> ${currentClass.teacher}`;
+                document.getElementById('current-class-vp').innerHTML = `<strong>Müdür Yrd:</strong> ${currentClass.vp}`;
+
+                listToRender = currentClass.students.filter(s => {
+                    if (!searchQuery) return true;
+                    const fullText = `${s.ogrenciNo} ${s.ad} ${s.soyad}`.toLocaleLowerCase('tr-TR');
+                    return fullText.includes(searchQuery);
+                }).map(s => ({ ...s, className: currentClass.name }));
+            }
+
+            // Özet Sayaçları Güncelle
+            const kizCount = listToRender.filter(s => s.cinsiyet === 'Kız').length;
+            const erkekCount = listToRender.filter(s => s.cinsiyet === 'Erkek').length;
+            document.getElementById('badge-kiz').textContent = kizCount;
+            document.getElementById('badge-erkek').textContent = erkekCount;
+            document.getElementById('badge-toplam').textContent = listToRender.length;
+            updateGlobalCounters();
+
+            if (listToRender.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = listToRender.map(s => {
+                const isChecked = kvkkSelections.has(s.id);
+                const rowClass = isChecked
+                    ? 'bg-rose-50/90 hover:bg-rose-100/80 transition-colors'
+                    : 'hover:bg-slate-50 transition-colors';
+                const genderBadge = s.cinsiyet === 'Kız'
+                    ? '<span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-pink-100 text-pink-800">Kız</span>'
+                    : '<span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-sky-100 text-sky-800">Erkek</span>';
+
+                return `
+                    <tr class="${rowClass}">
+                        <td class="py-3 px-4 text-center font-medium text-slate-600">${s.sNo}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.ogrenciNo}</td>
+                        ${isGlobalSearch ? `<td class="py-3 px-4 text-xs font-semibold text-blue-700">${s.className}</td>` : ''}
+                        <td class="py-3 px-4 font-medium text-slate-900">${s.ad}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900">${s.soyad}</td>
+                        <td class="py-3 px-4">${genderBadge}</td>
+                        <td class="py-2.5 px-4 text-center border-l border-rose-100">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border transition ${isChecked ? 'bg-rose-600 border-rose-700 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:border-rose-400 hover:bg-rose-50'}">
+                                <input type="checkbox" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" ${isChecked ? 'checked' : ''} onchange="toggleKVKK('${s.id.replace(/'/g, "\\'")}', this)">
+                                <span class="text-xs font-semibold">${isChecked ? 'İzni Yok' : 'Seç'}</span>
+                            </label>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 5. YAZDIRMA ŞABLONU VE PDF ÖNİZLEME ---
+        function renderPrintClassCheckboxes() {
+            const container = document.getElementById('print-class-checkboxes');
+            container.innerHTML = SCHOOL_CLASSES.map(c => {
+                const markedCount = c.students.filter(s => kvkkSelections.has(s.id)).length;
+                const isSelected = selectedPrintClasses.has(c.id);
+                return `
+                    <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border cursor-pointer text-xs transition ${isSelected ? 'bg-blue-50 border-blue-400 text-blue-900 font-semibold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                        <div class="flex items-center gap-2 truncate">
+                            <input type="checkbox" class="w-4 h-4 rounded accent-blue-600 shrink-0" ${isSelected ? 'checked' : ''} onchange="togglePrintClass(${c.id}, this.checked)">
+                            <span class="truncate">${c.name}</span>
+                        </div>
+                        ${markedCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold shrink-0">${markedCount}</span>` : `<span class="text-slate-400 shrink-0">0</span>`}
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function togglePrintClass(classId, checked) {
+            if (checked) {
+                selectedPrintClasses.add(classId);
+            } else {
+                selectedPrintClasses.delete(classId);
+            }
+            renderPrintClassCheckboxes();
+            renderPrintPreview();
+        }
+
+        function selectPrintClasses(mode) {
+            selectedPrintClasses.clear();
+            if (mode === 'all') {
+                SCHOOL_CLASSES.forEach(c => selectedPrintClasses.add(c.id));
+            } else if (mode === 'marked') {
+                SCHOOL_CLASSES.forEach(c => {
+                    if (c.students.some(s => kvkkSelections.has(s.id))) {
+                        selectedPrintClasses.add(c.id);
+                    }
+                });
+            } else if (mode !== 'none') {
+                SCHOOL_CLASSES.forEach(c => {
+                    if (c.grade === mode) {
+                        selectedPrintClasses.add(c.id);
+                    }
+                });
+            }
+            renderPrintClassCheckboxes();
+            renderPrintPreview();
+        }
+
+        function renderPrintPreview() {
+            const area = document.getElementById('print-preview-area');
+            const today = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const chosenClasses = SCHOOL_CLASSES.filter(c => selectedPrintClasses.has(c.id));
+
+            if (chosenClasses.length === 0) {
+                area.innerHTML = `
+                    <div class="text-center py-20 text-slate-400">
+                        <p class="text-base font-semibold">Yazdırılacak sınıf seçilmedi.</p>
+                        <p class="text-xs mt-1">Yukarıdaki panelden tekli veya toplu sınıf seçimi yapınız.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let grandTotalMarked = 0;
+            let blocksHTML = '';
+
+            chosenClasses.forEach(c => {
+                const markedStudents = c.students.filter(s => kvkkSelections.has(s.id));
+                grandTotalMarked += markedStudents.length;
+
+                if (markedStudents.length === 0) {
+                    blocksHTML += `
+                        <div class="class-print-block mb-6">
+                            <div class="flex justify-between items-baseline border-b-2 border-slate-800 pb-1 mb-2">
+                                <h3 class="text-sm font-bold text-slate-900">${c.name}</h3>
+                                <span class="text-xs text-slate-700">Öğretmen: ${c.teacher} | Müdür Yrd: ${c.vp}</span>
+                            </div>
+                            <p class="text-xs italic text-slate-600 py-2">Bu sınıfta KVKK kapsamında fotoğraf kullanımı istenmeyen öğrenci kaydı bulunmamaktadır.</p>
+                        </div>
+                    `;
+                } else {
+                    const rowsHTML = markedStudents.map((s, idx) => `
+                        <tr>
+                            <td class="text-center w-12">${idx + 1}</td>
+                            <td class="text-center w-24 font-medium">${s.ogrenciNo}</td>
+                            <td>${s.ad}</td>
+                            <td>${s.soyad}</td>
+                            <td class="text-center w-24">${s.cinsiyet}</td>
+                            <td class="text-center w-36 font-semibold text-rose-700">Fotoğraf İzni Yok</td>
+                        </tr>
+                    `).join('');
+
+                    blocksHTML += `
+                        <div class="class-print-block mb-6">
+                            <div class="flex flex-wrap justify-between items-baseline border-b-2 border-slate-800 pb-1 mb-2 gap-2">
+                                <h3 class="text-sm font-bold text-slate-900">${c.name} <span class="font-normal text-xs">(${markedStudents.length} öğrenci)</span></h3>
+                                <span class="text-xs text-slate-700">Öğretmen: <strong>${c.teacher}</strong> | Müdür Yrd: <strong>${c.vp}</strong></span>
+                            </div>
+                            <table class="w-full text-xs border-collapse border border-slate-800">
+                                <thead>
+                                    <tr class="bg-slate-100">
+                                        <th class="border border-slate-800 py-1.5 px-2 text-center">S.No</th>
+                                        <th class="border border-slate-800 py-1.5 px-2 text-center">Öğrenci No</th>
+                                        <th class="border border-slate-800 py-1.5 px-2 text-left">Adı</th>
+                                        <th class="border border-slate-800 py-1.5 px-2 text-left">Soyadı</th>
+                                        <th class="border border-slate-800 py-1.5 px-2 text-center">Cinsiyeti</th>
+                                        <th class="border border-slate-800 py-1.5 px-2 text-center">KVKK Durumu</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHTML}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            });
+
+            area.innerHTML = `
+                <!-- Resmi Başlık -->
+                <div class="text-center border-b-2 border-slate-900 pb-4 mb-6">
+                    <p class="text-sm font-bold tracking-wide">T.C.</p>
+                    <p class="text-sm font-bold tracking-wide">İZMİR VALİLİĞİ</p>
+                    <p class="text-sm font-bold tracking-wide">Kemalpaşa / Merkez Cumhuriyet İlkokulu Müdürlüğü</p>
+                    <h2 class="text-base font-extrabold mt-2 uppercase">KVKK Kapsamında Fotoğraf Kullanımı İstenmeyen Öğrenci Listesi</h2>
+                    <div class="flex justify-between text-xs text-slate-700 mt-3 px-1">
+                        <span><strong>Seçili Sınıf Sayısı:</strong> ${chosenClasses.length}</span>
+                        <span><strong>Toplam Öğrenci:</strong> ${grandTotalMarked}</span>
+                        <span><strong>Tarih:</strong> ${today}</span>
+                    </div>
+                </div>
+
+                <!-- Sınıf Tabloları -->
+                ${blocksHTML}
+
+                <!-- Alt Bilgi / İmza Alanı -->
+                <div class="mt-10 pt-4 border-t border-slate-300 flex justify-between text-xs text-slate-700">
+                    <div>
+                        <p class="font-semibold">Düzenleyen</p>
+                        <p class="mt-8">İmza / Tarih</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold">Okul Müdürü</p>
+                        <p class="mt-8">Onay / İmza</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 6. JSON YEDEKLEME VE GERİ YÜKLEME ---
+        function exportJSON() {
+            const data = {
+                okul: "Kemalpaşa / Merkez Cumhuriyet İlkokulu Müdürlüğü",
+                tarih: new Date().toISOString(),
+                kvkkIzinYokListesi: Array.from(kvkkSelections)
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kvkk_fotograf_izni_yok_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("JSON yedeği indirildi");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.kvkkIzinYokListesi)) {
+                        kvkkSelections = new Set(parsed.kvkkIzinYokListesi);
+                        saveSelections();
+                        renderStudentTable();
+                        renderPrintClassCheckboxes();
+                        renderPrintPreview();
+                        showToast("Yedek başarıyla yüklendi");
+                    } else {
+                        showToast("Geçersiz JSON dosya formatı");
+                    }
+                } catch (err) {
+                    showToast("Dosya okunurken hata oluştu");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Sayfa Yüklendiğinde Başlat
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+    <!-- FIREBASE REALTIME DATABASE ENTEGRASYONU -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBImMWwBWSVxN5DCRZ2PofEtSH1ko_Rzok",
+            authDomain: "kvkk-38346.firebaseapp.com",
+            databaseURL: "https://kvkk-38346-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "kvkk-38346",
+            storageBucket: "kvkk-38346.firebasestorage.app",
+            messagingSenderId: "876692064878",
+            appId: "1:876692064878:web:6a5d3197dc273c3809f47f"
+        };
+
+        const dot = document.getElementById('fb-status-dot');
+        const txt = document.getElementById('fb-status-text');
+
         try {
-          await set(kvkkRef, dataObj);
-        } catch (err) {
-          console.error("Firebase kayıt hatası:", err);
-          dot.className = "sync-dot error";
-          txt.textContent = "Kayıt hatası";
-        }
-      };
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            const kvkkRef = ref(db, 'kvkk_izin_yok');
 
-      onValue(kvkkRef, (snapshot) => {
-        dot.className = "sync-dot online";
-        txt.textContent = "Firebase bağlı (Anlık)";
-        const val = snapshot.val() || {};
-        if (typeof window.onKVKKDataSync === "function") {
-          window.onKVKKDataSync(val);
+            window.fbSaveKVKK = async (arr) => {
+                try {
+                    await set(kvkkRef, arr);
+                } catch (err) {
+                    console.error("Firebase kayıt hatası:", err);
+                    dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                    txt.textContent = "Kayıt hatası";
+                }
+            };
+
+            onValue(kvkkRef, (snapshot) => {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                txt.textContent = "Firebase bağlı (Anlık)";
+                const val = snapshot.val();
+                if (typeof window.onKVKKDataSync === 'function') {
+                    window.onKVKKDataSync(val || []);
+                }
+            }, (err) => {
+                console.error("Firebase okuma hatası:", err);
+                dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                txt.textContent = "Bağlantı hatası";
+            });
+        } catch (e) {
+            console.error(e);
+            dot.className = "w-2 h-2 rounded-full bg-rose-500";
+            txt.textContent = "Başlatılamadı";
         }
-      }, (err) => {
-        console.error("Firebase okuma hatası:", err);
-        dot.className = "sync-dot error";
-        txt.textContent = "Bağlantı hatası";
-      });
-    } catch (e) {
-      console.error(e);
-      dot.className = "sync-dot error";
-      txt.textContent = "Firebase başlatılamadı";
-    }
-  </script>
+    </script>
 </body>
 </html>
